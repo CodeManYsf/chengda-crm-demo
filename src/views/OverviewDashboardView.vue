@@ -2,19 +2,10 @@
   <div>
     <div class="page-header">
       <div>
-        <h2 class="page-title">
-          经营总览
-          <el-tag size="small" type="primary">P0 两端只读</el-tag>
-          <el-tag size="small" type="success" effect="plain">
-            {{ auth.terminal === 'wecom' ? '企微端视角' : '飞书端视角' }}
-          </el-tag>
-        </h2>
-        <p class="page-subtitle">
-          数据全部由 CRM 业务数据自动聚合（不做报表导入）｜当前授权范围：{{ auth.currentRole.scopeLabel }}
-        </p>
+        <h2 class="page-title">经营总览</h2>
+        <p class="page-subtitle">{{ auth.currentRole.defaultOrg.displayName }} · 2026年12月经营实绩</p>
       </div>
 
-      <!-- 园区 / 品牌 / 门店下钻筛选（按角色授权范围自动约束） -->
       <div class="filter-bar">
         <el-select
           v-if="auth.currentRole.scopeType === 'ALL'"
@@ -41,7 +32,7 @@
         <el-select
           v-model="selectedStore"
           clearable
-          placeholder="全部授权门店"
+          placeholder="全部门店"
           size="small"
           style="width: 170px"
           :disabled="auth.authorizedStores.length <= 1"
@@ -51,23 +42,21 @@
       </div>
     </div>
 
-    <!-- 核心 KPI 汇总 -->
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">
           <span>当月售后产值（万元）</span>
-          <el-tag size="small" :type="achievementRate >= 95 ? 'success' : 'warning'">
+          <el-tag size="small" :type="Number(achievementRate) >= 95 ? 'success' : 'warning'">
             达成 {{ achievementRate }}%
           </el-tag>
         </div>
         <div class="kpi-value">{{ totalOutput.toFixed(1) }}</div>
-        <div class="kpi-sub">目标 {{ totalTarget.toFixed(1) }} 万 ｜ 覆盖 {{ finalStores.length }} 家门店</div>
+        <div class="kpi-sub">目标 {{ totalTarget.toFixed(1) }} 万 · {{ finalStores.length }} 家门店</div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-label">
           <span>当月进厂台次</span>
-          <el-tag size="small" type="info">实绩</el-tag>
         </div>
         <div class="kpi-value">{{ totalIntake.toLocaleString() }}</div>
         <div class="kpi-sub">单车平均产值 ¥{{ avgPerCar }}</div>
@@ -76,7 +65,6 @@
       <div class="kpi-card">
         <div class="kpi-label">
           <span>平均招揽到店率</span>
-          <el-tag size="small" type="primary">招揽</el-tag>
         </div>
         <div class="kpi-value">{{ avgSolicitation }}%</div>
         <div class="kpi-sub">平均续保率 {{ avgRenewal }}%</div>
@@ -84,32 +72,25 @@
 
       <div class="kpi-card">
         <div class="kpi-label">
-          <span>未闭环客诉合计</span>
+          <span>未闭环客诉</span>
           <el-tag size="small" :type="totalComplaints > 5 ? 'danger' : 'success'">
-            {{ totalComplaints > 5 ? '预警' : '可控' }}
+            {{ totalComplaints > 5 ? '预警' : '正常' }}
           </el-tag>
         </div>
         <div class="kpi-value">{{ totalComplaints }}</div>
-        <div class="kpi-sub">点击下方门店行可继续下钻核对</div>
+        <div class="kpi-sub">本月累计受理 26 起</div>
       </div>
     </div>
 
-    <!-- 图表区 -->
     <div class="section-card">
       <div style="font-size: 14px; font-weight: 600; margin-bottom: 10px">
-        各门店当月产值 vs 目标（万元）
+        各门店当月产值与目标对比（万元）
       </div>
       <div ref="chartRef" style="height: 290px; width: 100%"></div>
     </div>
 
-    <!-- 门店明细下钻表 -->
     <div class="section-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
-        <strong style="font-size: 14px">门店经营下钻明细（只读）</strong>
-        <span style="font-size: 12px; color: #64748b">
-          注：未接入事故车模块的门店显示「未接入」而非 0
-        </span>
-      </div>
+      <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px">门店经营明细</div>
       <el-table :data="finalStores" size="small" border stripe>
         <el-table-column prop="parkName" label="所属园区" width="130" />
         <el-table-column prop="brandName" label="品牌" width="95" />
@@ -125,7 +106,7 @@
           <template #default="{ row }">
             <el-tag
               size="small"
-              :type="(row.monthlyOutput / row.monthlyTarget) >= 0.95 ? 'success' : 'warning'"
+              :type="row.monthlyOutput / row.monthlyTarget >= 0.95 ? 'success' : 'warning'"
             >
               {{ ((row.monthlyOutput / row.monthlyTarget) * 100).toFixed(1) }}%
             </el-tag>
@@ -139,7 +120,7 @@
           <template #default="{ row }">{{ row.renewalRate }}%</template>
         </el-table-column>
         <el-table-column prop="openComplaints" label="未闭环客诉" width="95" />
-        <el-table-column label="事故车接入" width="100">
+        <el-table-column label="事故车" width="90">
           <template #default="{ row }">
             <el-tag v-if="row.accidentEnabled" size="small" type="success" effect="plain">已接入</el-tag>
             <el-tag v-else size="small" type="info" effect="plain">未接入</el-tag>
@@ -162,7 +143,6 @@ const selectedPark = ref<string>('')
 const selectedBrand = ref<string>('')
 const selectedStore = ref<string>('')
 
-// 切换角色时重置筛选
 watch(
   () => auth.currentRoleCode,
   () => {
