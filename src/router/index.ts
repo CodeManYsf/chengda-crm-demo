@@ -12,12 +12,12 @@ const router = createRouter({
     {
       path: '/',
       component: () => import('@/layout/MainLayout.vue'),
-      redirect: '/workbench',
+      redirect: () => useAuthStore().homePath,
       children: [
         { path: 'workbench', name: 'Workbench', component: () => import('@/views/WorkbenchView.vue') },
         { path: 'dashboard/overview', name: 'OverviewDashboard', component: () => import('@/views/OverviewDashboardView.vue') },
         { path: 'accounts', name: 'AccountManage', component: () => import('@/views/AccountManageView.vue') },
-        // Step 2 & Step 3 待细化的模块路由，先由结构化预览页承接，保证菜单全可点
+        // 待细化的模块先使用共享预览模板。
         { path: 'dashboard/aftersales', name: 'AftersalesDashboard', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'aftersales' } },
         { path: 'dashboard/warfare', name: 'WarfareDashboard', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'warfare' } },
         { path: 'dashboard/service', name: 'ServiceDashboard', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'service' } },
@@ -39,10 +39,9 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
-  if (to.path !== '/login' && !auth.isLoggedIn) {
-    return '/login'
-  }
-  return true
+  if (to.path === '/login') return true
+  if (!auth.isLoggedIn) return '/login'
+  return auth.canVisit(to.path) || auth.homePath
 })
 
 export default router

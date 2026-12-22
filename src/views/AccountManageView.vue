@@ -1,39 +1,42 @@
 <template>
-  <div>
+  <div class="page">
     <div class="page-header">
       <div>
-        <h2 class="page-title">账号与角色管理</h2>
+        <h2 class="page-title">账号与角色</h2>
       </div>
-      <el-button type="primary" @click="ElMessage.success('已打开新增账号表单')">+ 新增账号</el-button>
+      <span class="subtle">共 {{ accounts.length }} 个演示账号</span>
     </div>
 
     <div class="section-card">
-      <el-table :data="accounts" border stripe>
+      <div class="toolbar">
+        <el-input v-model.trim="query" class="query" prefix-icon="Search" clearable placeholder="搜索姓名、组织或角色" />
+        <el-select v-model="status" clearable placeholder="全部状态">
+          <el-option label="启用" value="active" /><el-option label="停用" value="disabled" />
+        </el-select>
+        <el-button @click="query = status = ''">重置</el-button>
+      </div>
+      <el-table :data="filtered">
         <el-table-column prop="name" label="姓名" width="110" />
-        <el-table-column prop="phone" label="手机号" width="140" />
+        <el-table-column label="手机号" width="140"><template #default="{row}">{{ auth.formatPhone(row.phone) }}</template></el-table-column>
         <el-table-column prop="storeName" label="所属组织 / 门店" min-width="160" />
-        <el-table-column label="登录端" width="90">
+        <el-table-column label="登录端" width="98">
           <template #default="{ row }">
-            <el-tag size="small" :type="row.terminal === 'wecom' ? 'primary' : 'success'">
-              {{ row.terminal === 'wecom' ? '企微端' : '飞书端' }}
-            </el-tag>
+            {{ row.terminal === 'wecom' ? '企业微信' : '飞书' }}
           </template>
         </el-table-column>
         <el-table-column label="岗位角色" min-width="190">
           <template #default="{ row }">
-            <el-tag v-for="r in row.roles" :key="r" size="small" effect="plain" style="margin-right: 6px">
-              {{ r }}
-            </el-tag>
+            {{ row.roles.join('、') }}
           </template>
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <el-tag size="small" :type="row.status === 'active' ? 'success' : 'info'">
+            <span class="status" :class="{ good: row.status === 'active' }">
               {{ row.status === 'active' ? '启用' : '停用' }}
-            </el-tag>
+            </span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="200" :fixed="mobile ? false : 'right'">
           <template #default="{ row }">
             <el-button link type="primary" size="small" @click="resetPwd(row)">重置密码</el-button>
             <el-button
@@ -103,11 +106,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import { useAuthStore } from '@/stores/auth'
+import { useViewport } from '@/layout/useViewport'
 import { DEMO_ACCOUNTS } from '@/mock/orgData'
 import type { DemoAccount } from '@/types/crm'
 
 const accounts = ref<DemoAccount[]>(JSON.parse(JSON.stringify(DEMO_ACCOUNTS)))
 
+const auth = useAuthStore()
+const { mobile } = useViewport()
+const query = ref('')
+const status = ref('')
+const filtered = computed(() => accounts.value.filter(row =>
+  (!status.value || row.status === status.value) && [row.name, row.storeName, ...row.roles].some(v => v.includes(query.value))))
 const disableDialogVisible = ref(false)
 const targetAccount = ref<DemoAccount | null>(null)
 const handoverMode = ref<'all' | 'byModule'>('all')
@@ -120,7 +131,7 @@ const activeColleagues = computed(() =>
 )
 
 function resetPwd(row: DemoAccount) {
-  ElMessage.success(`已将 ${row.name} 的密码重置为手机号后 8 位`)
+  ElMessage.success(`模拟重置 ${row.name} 的密码，未更改真实账号`)
 }
 
 function openDisableDialog(row: DemoAccount) {
@@ -134,7 +145,7 @@ function openDisableDialog(row: DemoAccount) {
 
 function confirmDisable() {
   if (!targetAccount.value) return
-  if (handoverMode.value === 'all' && !handoverTargetAll.value) {
+  if (handoverMode.value === 'all' ? !handoverTargetAll.value : !handoverModuleA.value || !handoverModuleB.value) {
     ElMessage.warning('请选择接手人')
     return
   }

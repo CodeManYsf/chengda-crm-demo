@@ -75,3 +75,9 @@ export interface NavItem {
   pendingConfirm?: boolean
   badgeText?: string
 }
+
+export interface RecordDetail {
+  title: string
+  fields: Record<string, string | number | null>
+  note?: string
+}

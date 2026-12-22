@@ -1,116 +1,87 @@
 <template>
-  <div>
+  <div class="page">
     <div class="page-header">
-      <div>
-        <h2 class="page-title">一线工作台</h2>
-        <p class="page-subtitle">{{ auth.currentRole.defaultOrg.displayName }} · 2026年12月</p>
-      </div>
-      <div style="display: flex; gap: 8px">
-        <el-button v-if="auth.currentRole.canImport" type="primary" @click="router.push('/repair')">
-          维修原表导入
-        </el-button>
-        <el-button v-if="auth.currentRole.allowedMenus.includes('/solicitation')" @click="router.push('/solicitation')">
-          招揽截图识别
-        </el-button>
+      <div class="inline"><h1 class="page-title">工作台</h1><span class="subtle desktop-only">{{ updated }}</span></div>
+      <div class="inline">
+        <el-button v-if="auth.canVisit('/customer')" icon="Van" @click="router.push('/customer')">查车辆</el-button>
+        <el-button v-if="auth.currentRole.canImport && auth.canVisit('/repair')" type="primary" icon="Upload"
+          @click="router.push('/repair?tab=batches')">维修导入</el-button>
+        <el-button v-else-if="auth.canVisit('/solicitation')" type="primary" @click="router.push('/solicitation')">招揽名单</el-button>
       </div>
     </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>待核对导入异常</span>
-          <el-tag size="small" type="danger">3 条</el-tag>
-        </div>
-        <div class="kpi-value">3</div>
-        <div class="kpi-sub">维修原表 1 批 · 招揽截图 2 条</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>未闭环客诉</span>
-          <el-tag size="small" type="warning">跟进中</el-tag>
-        </div>
-        <div class="kpi-value">4</div>
-        <div class="kpi-sub">超 48 小时未结案 1 条</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>本月维修工单</span>
-          <el-tag size="small" type="success">+8.4%</el-tag>
-        </div>
-        <div class="kpi-value">842</div>
-        <div class="kpi-sub">较上月同期增加 65 台次</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>本月招揽名单</span>
-          <el-tag size="small" type="info">已归集</el-tag>
-        </div>
-        <div class="kpi-value">316</div>
-        <div class="kpi-sub">其中截图识别入库 48 条</div>
-      </div>
-    </div>
-
-    <el-row :gutter="16">
-      <el-col :span="14">
-        <div class="section-card">
-          <div class="card-title-row">
-            <strong>导入异常与待校对</strong>
-            <el-button link type="primary" size="small" @click="router.push('/solicitation')">前往处理</el-button>
-          </div>
-          <el-table :data="importAlerts" size="small" border>
-            <el-table-column prop="module" label="模块" width="90" />
-            <el-table-column prop="fileName" label="批次 / 文件" min-width="180" />
-            <el-table-column prop="issue" label="异常说明" min-width="180" />
-            <el-table-column prop="time" label="时间" width="110" />
-          </el-table>
-        </div>
-      </el-col>
-
-      <el-col :span="10">
-        <div class="section-card">
-          <div class="card-title-row">
-            <strong>未闭环客诉</strong>
-            <el-button link type="primary" size="small" @click="router.push('/complaint')">查看全部</el-button>
-          </div>
-          <el-table :data="openComplaints" size="small" border>
-            <el-table-column prop="plate" label="车牌" width="95" />
-            <el-table-column label="客户手机" width="115">
-              <template #default="{ row }">{{ auth.formatPhone(row.phone) }}</template>
+    <MetricStrip v-if="metrics.length" :items="metrics" />
+    <section v-if="alerts.length || complaints.length" class="section-card">
+      <el-tabs v-model="tab">
+        <el-tab-pane v-if="alerts.length" name="alerts">
+          <template #label>导入异常 <span class="count">{{ alerts.length }}</span></template>
+          <el-table :data="alerts">
+            <el-table-column label="来源" :width="mobile ? 77 : 125">
+              <template #default="{row}"><span class="inline source"><el-icon><component :is="row.path === '/solicitation' ? 'Picture' : 'Document'" /></el-icon>{{ row.source }}</span></template>
             </el-table-column>
-            <el-table-column prop="summary" label="诉求摘要" min-width="140" />
+            <el-table-column v-if="!mobile" prop="file" label="文件名称" min-width="192" show-overflow-tooltip />
+            <el-table-column prop="reason" label="异常说明" min-width="100" />
+            <el-table-column v-if="!mobile" prop="time" label="导入时间" min-width="112" />
+            <el-table-column label="操作" align="right" :width="mobile ? 82 : 120">
+              <template #default="{row}">
+                <button class="text-action" @click="detail = issueDetail(row)">{{ row.path === '/solicitation' ? '核对截图' : '核对原表' }}</button>
+              </template>
+            </el-table-column>
           </el-table>
-        </div>
-      </el-col>
-    </el-row>
+        </el-tab-pane>
+        <el-tab-pane v-if="complaints.length" name="complaints">
+          <template #label>未闭环客诉 <span class="count">{{ complaints.length }}</span></template>
+          <BusinessTable :rows="complaints" subject="诉求摘要" @open="detail = $event" />
+        </el-tab-pane>
+      </el-tabs>
+    </section>
+    <section v-if="orders.length" class="section-card">
+      <div class="section-head"><h2>最新维修工单</h2><button class="text-action" @click="router.push('/repair')">全部工单 <el-icon><Right /></el-icon></button></div>
+      <BusinessTable order :rows="orders.slice(0, 3)" subject="维修类型" @open="detail = $event" />
+    </section>
+    <section v-else class="section-card">
+      <div class="section-head"><h2>我的业务</h2><span class="subtle">{{ auth.currentRole.scopeLabel }}</span></div>
+      <div class="toolbar">
+        <el-button v-for="m in auth.visibleMenus.filter(m => m.path !== '/workbench')" :key="m.path" :icon="m.icon" @click="router.push(m.path)">{{ m.title }}</el-button>
+      </div>
+      <el-empty description="暂无本人名下的待核记录" />
+    </section>
+    <RecordDrawer :record="detail" @close="detail = undefined" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useBusiness, updated } from '@/mock/business'
+import type { RecordDetail } from '@/types/crm'
+import MetricStrip from '@/layout/MetricStrip.vue'
+import BusinessTable from '@/layout/BusinessTable.vue'
+import RecordDrawer from '@/layout/RecordDrawer.vue'
+import { useViewport } from '@/layout/useViewport'
 
 const router = useRouter()
 const auth = useAuthStore()
-
-const importAlerts = [
-  { module: '维修原表', fileName: '12月维修结算明细_别克.xlsx', issue: '3 行缺少 VIN 码，已跳过', time: '今天 14:20' },
-  { module: '招揽OCR', fileName: '厂家系统截图_20261222_01.png', issue: '2 条手机号置信度低，待校对', time: '今天 11:05' },
-  { module: '续保名单', fileName: '1月到期续保名单.xlsx', issue: '1 行保险到期日格式异常', time: '昨天 17:40' }
-]
-
-const openComplaints = [
-  { plate: '苏A·8821K', phone: '13851990011', summary: '保养等待超时，要求解释工时费' },
-  { plate: '苏A·33D91', phone: '13913882204', summary: '钣喷漆面色差反馈，待复检' },
-  { plate: '苏A·6190W', phone: '13770556612', summary: '续保报价与门店沟通口径不一致' }
-]
+const { mobile } = useViewport()
+const { orders, complaints, alerts, issueDetail } = useBusiness()
+const detail = ref<RecordDetail>()
+const tab = ref(alerts.value.length ? 'alerts' : 'complaints')
+const metrics = computed(() => {
+  const items = []
+  if (alerts.value.length) items.push({ label: '待核批次', value: alerts.value.length, icon: 'Files',
+    note: '共 ' + alerts.value.reduce((total, a) => total + a.count, 0) + ' 处异常' })
+  if (complaints.value.length) items.push({ label: '未闭环客诉', value: complaints.value.length,
+    icon: 'ChatDotRound', note: complaints.value.filter(c => c.status === '待回复').length + ' 起待回复' })
+  if (orders.value.length) items.push({ label: '本月维修工单', value: 918, note: '今日新增 ' + orders.value.length + ' 单', icon: 'Tools' })
+  if (orders.value.length && auth.canVisit('/solicitation')) items.push({ label: '本月招揽名单', value: 316, note: '截图录入 48 条', icon: 'Postcard' })
+  return items
+})
 </script>
 
 <style scoped>
-.card-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  font-size: 14px;
-}
+.count { margin-left: 7px; border-radius: 5px; font-size: 12px; background: var(--cd-pale); padding: 0 6px; line-height: 19px }
+.is-active .count { background: var(--cd-tint) }
+.source { gap: 6px; flex-wrap: nowrap }
+.source .el-icon { font-size: 16px; width: 26px; height: 26px; border-radius: 5px; background: var(--cd-tint); color: var(--cd-link) }
+@media(max-width: 400px) { .source .el-icon { display: none } }
 </style>

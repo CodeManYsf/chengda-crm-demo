@@ -123,7 +123,7 @@ export const ROLES: RoleDefinition[] = [
     canManageAccount: false,
     canEditTarget: false,
     masking: { phone: 'masked', amount: 'pending_confirm', complaint: 'summary' },
-    defaultOrg: { displayName: '成达汽车集团（全集团）' },
+    defaultOrg: { displayName: '成达汽车集团' },
     allowedMenus: ['/dashboard/overview', '/dashboard/aftersales', '/dashboard/warfare', '/dashboard/service', '/dashboard/accident', '/ai-chat']
   },
   {
@@ -158,25 +158,25 @@ export const ROLES: RoleDefinition[] = [
   }
 ]
 
-/** 11 模块菜单导航（严格标注 P0 / P1 与端归属） */
+// 顺序即导航展示顺序。角色和使用端的交集由 auth 统一计算。
 export const NAV_ITEMS: NavItem[] = [
-  { path: '/workbench', title: '一线工作台', moduleName: '工作台', phase: 'P0', icon: 'Monitor', terminals: ['wecom'] },
-  { path: '/dashboard/overview', title: '经营总览（两端只读）', moduleName: '经营看板', phase: 'P0', icon: 'DataBoard', terminals: ['wecom', 'feishu'] },
-  { path: '/dashboard/aftersales', title: '售后产值看板', moduleName: '经营看板', phase: 'P0', icon: 'TrendCharts', terminals: ['feishu'] },
-  { path: '/dashboard/warfare', title: '招揽与续保战力看板', moduleName: '经营看板', phase: 'P0', icon: 'DataAnalysis', terminals: ['feishu'] },
-  { path: '/dashboard/service', title: '客服回访与客诉看板', moduleName: '经营看板', phase: 'P0', icon: 'Service', terminals: ['feishu'] },
-  { path: '/dashboard/accident', title: '事故线索与保司送修', moduleName: '经营看板', phase: 'P0', icon: 'Van', terminals: ['feishu'], pendingConfirm: true },
-  { path: '/customer', title: '车主车辆 / 客户360', moduleName: '客户管理', phase: 'P0', icon: 'User', terminals: ['wecom'] },
-  { path: '/repair', title: '维修管理 & SA开单', moduleName: '维修', phase: 'P0', icon: 'Tools', terminals: ['wecom'] },
-  { path: '/solicitation', title: '招揽管理（含OCR）', moduleName: '招揽', phase: 'P0', icon: 'Phone', terminals: ['wecom'] },
-  { path: '/renewal', title: '续保管理', moduleName: '续保', phase: 'P0', icon: 'DocumentChecked', terminals: ['wecom'] },
-  { path: '/accident', title: '事故车线索', moduleName: '事故车', phase: 'P0', icon: 'Warning', terminals: ['wecom'], pendingConfirm: true },
-  { path: '/callback', title: '内访管理（售前/售后）', moduleName: '内访', phase: 'P0', icon: 'ChatDotRound', terminals: ['wecom'] },
-  { path: '/complaint', title: '客诉管理', moduleName: '客诉', phase: 'P0', icon: 'Bell', terminals: ['wecom'] },
-  { path: '/target', title: '目标与预警阈值维护', moduleName: '经营看板', phase: 'P0', icon: 'Aim', terminals: ['wecom'] },
-  { path: '/accounts', title: '基础账号与角色授权', moduleName: '登录与权限', phase: 'P0', icon: 'Setting', terminals: ['wecom'] },
-  { path: '/ai-chat', title: '飞书AI经营分析', moduleName: 'AI应用', phase: 'P1', icon: 'MagicStick', terminals: ['feishu'], badgeText: 'P1 年后' },
-  { path: '/ai-call', title: '通话录音AI解析', moduleName: 'AI应用', phase: 'P1', icon: 'Headset', terminals: ['wecom'], badgeText: 'P1 年后' }
+  { path: '/workbench', title: '工作台', moduleName: '', phase: 'P0', icon: 'Grid', terminals: ['wecom'] },
+  { path: '/repair', title: '维修工单', moduleName: '客户与售后', phase: 'P0', icon: 'Tools', terminals: ['wecom'] },
+  { path: '/customer', title: '车主车辆', moduleName: '客户与售后', phase: 'P0', icon: 'Van', terminals: ['wecom'] },
+  { path: '/solicitation', title: '招揽名单', moduleName: '客户运营', phase: 'P0', icon: 'Postcard', terminals: ['wecom'] },
+  { path: '/renewal', title: '续保名单', moduleName: '客户运营', phase: 'P0', icon: 'DocumentChecked', terminals: ['wecom'] },
+  { path: '/accident', title: '事故线索', moduleName: '客户运营', phase: 'P0', icon: 'Warning', terminals: ['wecom'], pendingConfirm: true },
+  { path: '/callback', title: '回访管理', moduleName: '客户服务', phase: 'P0', icon: 'Headset', terminals: ['wecom'] },
+  { path: '/complaint', title: '客诉台账', moduleName: '客户服务', phase: 'P0', icon: 'ChatDotRound', terminals: ['wecom'] },
+  { path: '/dashboard/overview', title: '经营总览', moduleName: '经营分析', phase: 'P0', icon: 'DataBoard', terminals: ['wecom', 'feishu'] },
+  { path: '/dashboard/aftersales', title: '售后产值', moduleName: '经营分析', phase: 'P0', icon: 'TrendCharts', terminals: ['feishu'] },
+  { path: '/dashboard/warfare', title: '招揽与续保', moduleName: '经营分析', phase: 'P0', icon: 'DataAnalysis', terminals: ['feishu'] },
+  { path: '/dashboard/service', title: '回访与客诉', moduleName: '经营分析', phase: 'P0', icon: 'Service', terminals: ['feishu'] },
+  { path: '/dashboard/accident', title: '事故与送修', moduleName: '经营分析', phase: 'P0', icon: 'Van', terminals: ['feishu'], pendingConfirm: true },
+  { path: '/target', title: '目标维护', moduleName: '经营分析', phase: 'P0', icon: 'Aim', terminals: ['wecom'] },
+  { path: '/ai-chat', title: '经营分析问答', moduleName: 'AI 应用', phase: 'P1', icon: 'MagicStick', terminals: ['feishu'] },
+  { path: '/ai-call', title: '通话录音解析', moduleName: 'AI 应用', phase: 'P1', icon: 'Microphone', terminals: ['wecom'] },
+  { path: '/accounts', title: '账号与角色', moduleName: '系统管理', phase: 'P0', icon: 'Setting', terminals: ['wecom', 'feishu'] }
 ]
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [

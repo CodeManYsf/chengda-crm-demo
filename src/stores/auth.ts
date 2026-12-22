@@ -9,7 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
   const userName = ref<string>('陈志强')
   const userPhone = ref<string>('13812345678')
   /** 演示开关：是否展示 P1 年后预览项 */
-  const showP1Preview = ref<boolean>(true)
+  const showP1Preview = ref<boolean>(false)
 
   const currentRole = computed<RoleDefinition>(() => {
     return ROLES.find((r) => r.code === currentRoleCode.value) || ROLES[0]
@@ -37,24 +37,32 @@ export const useAuthStore = defineStore('auth', () => {
     if (role.defaultOrg.storeId) {
       return STORES.filter((s) => s.id === role.defaultOrg.storeId)
     }
-    return STORES
+    return []
   })
 
   function loginAs(roleCode: string, phone?: string) {
     currentRoleCode.value = roleCode
     isLoggedIn.value = true
-    if (phone) userPhone.value = phone
+    userPhone.value = phone ?? ''
     const roleMap: Record<string, string> = {
-      STORE_MANAGER: '陈志强（门店负责人）',
-      AFTER_SALES_CLERK: '林晓燕（售后内勤）',
-      SOLICITATION_SPECIALIST: '赵敏（招揽专员）',
-      SA_FULL_SERVICE: '周伟明（全能修SA）',
+      STORE_MANAGER: '陈志强',
+      AFTER_SALES_CLERK: '林晓燕',
+      SOLICITATION_SPECIALIST: '赵敏',
+      SA_FULL_SERVICE: '周伟明',
       SYS_ADMIN: '系统超管',
-      GROUP_EXEC: '张建国（集团管理层）',
-      BRAND_MANAGER: '李明（别克品牌总监）',
-      GROUP_FINANCE: '刘芳（集团财务）'
+      GROUP_EXEC: '张建国',
+      BRAND_MANAGER: '李明',
+      GROUP_FINANCE: '刘芳'
     }
     userName.value = roleMap[roleCode] || '演示用户'
+  }
+
+  const homePath = computed(() => currentRole.value.canManageAccount
+    ? '/accounts'
+    : visibleMenus.value[0]?.path || '/login')
+
+  function canVisit(path: string) {
+    return visibleMenus.value.some(item => item.path === path)
   }
 
   function switchRole(roleCode: string) {
@@ -76,7 +84,6 @@ export const useAuthStore = defineStore('auth', () => {
   function formatAmount(amount: number): string {
     const mode = currentRole.value.masking.amount
     if (mode === 'full') return `¥${amount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}`
-    if (mode === 'pending_confirm') return '¥***.**（建议脱敏·待确认）'
     return '¥***.**'
   }
 
@@ -89,6 +96,8 @@ export const useAuthStore = defineStore('auth', () => {
     userPhone,
     showP1Preview,
     visibleMenus,
+    homePath,
+    canVisit,
     authorizedStores,
     loginAs,
     switchRole,

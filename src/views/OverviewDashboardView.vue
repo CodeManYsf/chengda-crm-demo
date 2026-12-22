@@ -1,248 +1,134 @@
 <template>
-  <div>
+  <div class="page">
     <div class="page-header">
-      <div>
-        <h2 class="page-title">经营总览</h2>
-        <p class="page-subtitle">{{ auth.currentRole.defaultOrg.displayName }} · 2026年12月经营实绩</p>
-      </div>
-
-      <div class="filter-bar">
-        <el-select
-          v-if="auth.currentRole.scopeType === 'ALL'"
-          v-model="selectedPark"
-          clearable
-          placeholder="全部园区"
-          size="small"
-          style="width: 140px"
-        >
-          <el-option v-for="p in PARKS" :key="p.id" :label="p.name" :value="p.id" />
-        </el-select>
-
-        <el-select
-          v-if="auth.currentRole.scopeType === 'ALL' || auth.currentRole.scopeType === 'PARK'"
-          v-model="selectedBrand"
-          clearable
-          placeholder="全部品牌"
-          size="small"
-          style="width: 130px"
-        >
-          <el-option v-for="b in BRANDS" :key="b.id" :label="b.name" :value="b.id" />
-        </el-select>
-
-        <el-select
-          v-model="selectedStore"
-          clearable
-          placeholder="全部门店"
-          size="small"
-          style="width: 170px"
-          :disabled="auth.authorizedStores.length <= 1"
-        >
-          <el-option v-for="s in filteredStoresBase" :key="s.id" :label="s.name" :value="s.id" />
-        </el-select>
-      </div>
+      <div class="inline"><h1 class="page-title">经营总览</h1><span class="subtle">{{ updated }}</span></div>
+      <span class="subtle">2026 年 12 月累计 · 覆盖 {{ stores.length }} 家门店</span>
     </div>
-
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>当月售后产值（万元）</span>
-          <el-tag size="small" :type="Number(achievementRate) >= 95 ? 'success' : 'warning'">
-            达成 {{ achievementRate }}%
-          </el-tag>
-        </div>
-        <div class="kpi-value">{{ totalOutput.toFixed(1) }}</div>
-        <div class="kpi-sub">目标 {{ totalTarget.toFixed(1) }} 万 · {{ finalStores.length }} 家门店</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>当月进厂台次</span>
-        </div>
-        <div class="kpi-value">{{ totalIntake.toLocaleString() }}</div>
-        <div class="kpi-sub">单车平均产值 ¥{{ avgPerCar }}</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>平均招揽到店率</span>
-        </div>
-        <div class="kpi-value">{{ avgSolicitation }}%</div>
-        <div class="kpi-sub">平均续保率 {{ avgRenewal }}%</div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-label">
-          <span>未闭环客诉</span>
-          <el-tag size="small" :type="totalComplaints > 5 ? 'danger' : 'success'">
-            {{ totalComplaints > 5 ? '预警' : '正常' }}
-          </el-tag>
-        </div>
-        <div class="kpi-value">{{ totalComplaints }}</div>
-        <div class="kpi-sub">本月累计受理 26 起</div>
-      </div>
+    <div v-if="auth.authorizedStores.length > 1" class="section-card toolbar">
+      <el-select v-if="parks.length > 1" v-model="park" clearable placeholder="全部园区" aria-label="选择园区" @change="brand = store = ''">
+        <el-option v-for="item in parks" :key="item.parkId" :label="item.parkName" :value="item.parkId" />
+      </el-select>
+      <el-select v-if="brands.length > 1" v-model="brand" clearable placeholder="全部品牌" aria-label="选择品牌" @change="store = ''">
+        <el-option v-for="item in brands" :key="item.brandId" :label="item.brandName" :value="item.brandId" />
+      </el-select>
+      <el-select v-model="store" clearable placeholder="全部门店" aria-label="选择门店" class="store-select">
+        <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
+      </el-select>
+      <el-button @click="park = brand = store = ''">重置</el-button>
     </div>
-
-    <div class="section-card">
-      <div style="font-size: 14px; font-weight: 600; margin-bottom: 10px">
-        各门店当月产值与目标对比（万元）
-      </div>
-      <div ref="chartRef" style="height: 290px; width: 100%"></div>
-    </div>
-
-    <div class="section-card">
-      <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px">门店经营明细</div>
-      <el-table :data="finalStores" size="small" border stripe>
-        <el-table-column prop="parkName" label="所属园区" width="130" />
-        <el-table-column prop="brandName" label="品牌" width="95" />
-        <el-table-column prop="name" label="门店名称" min-width="160">
-          <template #default="{ row }">
-            <span>{{ row.name }}</span>
-            <el-tag v-if="row.isFullService" size="small" type="success" style="margin-left: 6px">全能修</el-tag>
+    <MetricStrip :items="metrics" />
+    <section class="section-card">
+      <div class="section-head"><h2>门店产值与目标</h2><span class="subtle">单位 · 万元</span></div>
+      <div ref="chartRef" class="chart" />
+    </section>
+    <section class="section-card">
+      <div class="section-head"><h2>门店经营明细</h2><span class="subtle">点击门店名称查看明细</span></div>
+      <el-table :data="stores">
+        <el-table-column label="门店" min-width="132">
+          <template #default="{row}"><button class="text-action store-name" @click="openStore(row)">{{ row.name }}</button></template>
+        </el-table-column>
+        <el-table-column v-if="!narrow" prop="parkName" label="园区" min-width="136" />
+        <el-table-column prop="monthlyOutput" align="right" label="产值(万)" sortable min-width="94" />
+        <el-table-column v-if="!mobile" prop="monthlyTarget" label="目标(万)" align="right" min-width="94" />
+        <el-table-column label="达成率" align="right" :min-width="mobile ? 75 : 155">
+          <template #default="{row}">
+            <div class="progress">
+              <el-progress v-if="!mobile && row.monthlyTarget" :show-text="false" :percentage="Math.min(100,row.monthlyOutput / row.monthlyTarget * 100)" color="#427ce7" />
+              {{ rate(row.monthlyOutput, row.monthlyTarget) }}
+            </div>
           </template>
         </el-table-column>
-        <el-table-column prop="monthlyOutput" label="产值(万)" width="95" sortable />
-        <el-table-column prop="monthlyTarget" label="目标(万)" width="95" />
-        <el-table-column label="达成率" width="100">
-          <template #default="{ row }">
-            <el-tag
-              size="small"
-              :type="row.monthlyOutput / row.monthlyTarget >= 0.95 ? 'success' : 'warning'"
-            >
-              {{ ((row.monthlyOutput / row.monthlyTarget) * 100).toFixed(1) }}%
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="intakeCount" label="进厂台次" width="90" sortable />
-        <el-table-column label="招揽率" width="85">
-          <template #default="{ row }">{{ row.solicitationRate }}%</template>
-        </el-table-column>
-        <el-table-column label="续保率" width="85">
-          <template #default="{ row }">{{ row.renewalRate }}%</template>
-        </el-table-column>
-        <el-table-column prop="openComplaints" label="未闭环客诉" width="95" />
-        <el-table-column label="事故车" width="90">
-          <template #default="{ row }">
-            <el-tag v-if="row.accidentEnabled" size="small" type="success" effect="plain">已接入</el-tag>
-            <el-tag v-else size="small" type="info" effect="plain">未接入</el-tag>
-          </template>
-        </el-table-column>
+        <el-table-column v-if="!mobile" prop="intakeCount" label="进厂台次" sortable align="right" min-width="108" />
+        <el-table-column v-if="!narrow" prop="openComplaints" label="未闭环客诉" align="right" min-width="110" />
       </el-table>
-    </div>
+    </section>
+    <RecordDrawer :record="detail" @close="detail = undefined" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
-import { BRANDS, PARKS } from '@/mock/orgData'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
+import * as echarts from 'echarts/core'
+import { BarChart } from 'echarts/charts'
+import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
 import { useAuthStore } from '@/stores/auth'
+import { updated } from '@/mock/business'
+import type { RecordDetail, StoreNode } from '@/types/crm'
+import MetricStrip from '@/layout/MetricStrip.vue'
+import RecordDrawer from '@/layout/RecordDrawer.vue'
+import { useViewport } from '@/layout/useViewport'
 
+echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 const auth = useAuthStore()
-
-const selectedPark = ref<string>('')
-const selectedBrand = ref<string>('')
-const selectedStore = ref<string>('')
-
-watch(
-  () => auth.currentRoleCode,
-  () => {
-    selectedPark.value = ''
-    selectedBrand.value = ''
-    selectedStore.value = ''
-  }
-)
-
-const filteredStoresBase = computed(() => {
-  return auth.authorizedStores.filter((s) => {
-    if (selectedPark.value && s.parkId !== selectedPark.value) return false
-    if (selectedBrand.value && s.brandId !== selectedBrand.value) return false
-    return true
-  })
+const { narrow, mobile } = useViewport()
+const park = ref('')
+const brand = ref('')
+const store = ref('')
+const detail = ref<RecordDetail>()
+const parks = computed(() => [...new Map(auth.authorizedStores.map(s => [s.parkId,s])).values()])
+const parkStores = computed(() => auth.authorizedStores.filter(s => !park.value || park.value === s.parkId))
+const brands = computed(() => [...new Map(parkStores.value.map(s => [s.brandId,s])).values()])
+const options = computed(() => parkStores.value.filter(s => !brand.value || brand.value === s.brandId))
+const stores = computed(() => options.value.filter(s => !store.value || store.value === s.id))
+function rate(value: number, target: number) {
+  return target ? (100 * value / target).toFixed(1) + '%' : '—'
+}
+const metrics = computed(() => {
+  const sum = (key: 'monthlyOutput' | 'monthlyTarget' | 'intakeCount' | 'openComplaints') =>
+    stores.value.reduce((n, s) => n + s[key], 0)
+  const actual = sum('monthlyOutput')
+  const target = sum('monthlyTarget')
+  const count = sum('intakeCount')
+  return [
+    { label: '售后产值', icon: 'Wallet', value: actual.toFixed(1), note: '单位 · 万元' },
+    { label: '目标达成率', icon: 'Aim', value: rate(actual,target), note: target ? '目标 ' + target + ' 万元' : '未配置目标' },
+    { label: '进厂台次', icon: 'Van', value: count.toLocaleString(), note: count ? '单车产值 ¥' + Math.round(actual*10000/count).toLocaleString() : '无台次数据' },
+    { label: '未闭环客诉', icon: 'ChatDotRound', value: sum('openComplaints'), note: '当前范围内未结案' }
+  ]
 })
-
-const finalStores = computed(() => {
-  if (!selectedStore.value) return filteredStoresBase.value
-  return filteredStoresBase.value.filter((s) => s.id === selectedStore.value)
-})
-
-const totalOutput = computed(() => finalStores.value.reduce((acc, s) => acc + s.monthlyOutput, 0))
-const totalTarget = computed(() => finalStores.value.reduce((acc, s) => acc + s.monthlyTarget, 0))
-const totalIntake = computed(() => finalStores.value.reduce((acc, s) => acc + s.intakeCount, 0))
-const totalComplaints = computed(() => finalStores.value.reduce((acc, s) => acc + s.openComplaints, 0))
-
-const achievementRate = computed(() => {
-  if (!totalTarget.value) return '0.0'
-  return ((totalOutput.value / totalTarget.value) * 100).toFixed(1)
-})
-
-const avgPerCar = computed(() => {
-  if (!totalIntake.value) return '0'
-  return Math.round((totalOutput.value * 10000) / totalIntake.value).toLocaleString()
-})
-
-const avgSolicitation = computed(() => {
-  if (!finalStores.value.length) return '0.0'
-  const sum = finalStores.value.reduce((acc, s) => acc + s.solicitationRate, 0)
-  return (sum / finalStores.value.length).toFixed(1)
-})
-
-const avgRenewal = computed(() => {
-  if (!finalStores.value.length) return '0.0'
-  const sum = finalStores.value.reduce((acc, s) => acc + s.renewalRate, 0)
-  return (sum / finalStores.value.length).toFixed(1)
-})
-
-const chartRef = ref<HTMLElement | null>(null)
-let chartInstance: echarts.ECharts | null = null
-
-function renderChart() {
-  if (!chartRef.value) return
-  if (!chartInstance) {
-    chartInstance = echarts.init(chartRef.value)
-  }
-  const names = finalStores.value.map((s) => s.name.replace('成达', '').replace('成唯达', ''))
-  const outputs = finalStores.value.map((s) => s.monthlyOutput)
-  const targets = finalStores.value.map((s) => s.monthlyTarget)
-
-  chartInstance.setOption({
-    tooltip: { trigger: 'axis' },
-    legend: { data: ['实际产值(万)', '月度目标(万)'], top: 0 },
-    grid: { left: 42, right: 20, top: 36, bottom: 48 },
-    xAxis: {
-      type: 'category',
-      data: names,
-      axisLabel: { rotate: names.length > 6 ? 22 : 0, fontSize: 11 }
-    },
-    yAxis: { type: 'value', name: '万元' },
+function openStore(s: StoreNode) {
+  detail.value = { title: s.name, fields: {
+    所属园区: s.parkName, 品牌: s.brandName, 售后产值: s.monthlyOutput + ' 万元',
+    月度目标: s.monthlyTarget ? s.monthlyTarget + ' 万元' : '未配置', 达成率: rate(s.monthlyOutput,s.monthlyTarget),
+    进厂台次: s.intakeCount, 招揽到店率: s.solicitationRate + '%', 续保率: s.renewalRate + '%',
+    未闭环客诉: s.openComplaints, 事故车: s.accidentEnabled ? '已接入' : '未接入'
+  }, note: '2026 年 12 月累计 · 模拟数据' }
+}
+const chartRef = ref<HTMLElement>()
+let chart: echarts.ECharts | undefined
+const chartHeight = computed(() => narrow.value ? Math.max(180,stores.value.length*47+66) : 237)
+function draw() {
+  const horizontal = narrow.value
+  const categories = { type: 'category', inverse: horizontal, data: stores.value.map(s => s.name),
+    axisLine: {show:false}, axisTick: {show:false}, axisLabel: { color: '#627189', fontSize: 11,
+      interval: 0, rotate: !horizontal && stores.value.length > 6 ? 25 : 0, width: horizontal ? 100 : 125, overflow: 'truncate' } }
+  const values = { type:'value', splitLine: {lineStyle: { color:'#e9eef5' }}, axisLabel: {color:'#627189'} }
+  chart?.setOption({
+    grid: { left: 16, right: 22, top: 38, bottom: 12, containLabel: true },
+    legend: { top: 0, right: 16, icon:'roundRect', itemWidth: 12, itemHeight: 8, textStyle:{color:'#627189'} },
+    tooltip: { trigger: 'axis', confine: true },
+    xAxis: horizontal ? values : categories, yAxis: horizontal ? categories : values,
     series: [
-      { name: '实际产值(万)', type: 'bar', data: outputs, itemStyle: { color: '#2563eb', borderRadius: [4, 4, 0, 0] } },
-      { name: '月度目标(万)', type: 'bar', data: targets, itemStyle: { color: '#cbd5e1', borderRadius: [4, 4, 0, 0] } }
+      { name:'实际产值', type:'bar', barMaxWidth:28, color:'#427ce7', data:stores.value.map(s => s.monthlyOutput) },
+      { name:'月度目标', type:'bar', barMaxWidth:28, color:'#cbd8ee', data:stores.value.map(s => s.monthlyTarget || null) }
     ]
-  })
+  }, true)
 }
-
-watch(finalStores, () => renderChart(), { deep: true })
-
+const observer = new ResizeObserver(() => chart?.resize())
 onMounted(() => {
-  renderChart()
-  window.addEventListener('resize', handleResize)
+  chart = echarts.init(chartRef.value!)
+  observer.observe(chartRef.value!)
+  draw()
 })
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', handleResize)
-  chartInstance?.dispose()
-})
-
-function handleResize() {
-  chartInstance?.resize()
-}
+watch([stores,narrow], draw, { flush:'post' })
+onUnmounted(() => { observer.disconnect(); chart?.dispose() })
 </script>
 
 <style scoped>
-.filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.chart { height: v-bind("chartHeight + 'px'"); margin-bottom: 8px }
+.toolbar .store-select { width: 202px }
+.progress { display: flex; align-items: center; justify-content: flex-end; gap: 12px }
+.el-progress { flex: 1; max-width: 105px }
+.store-name { text-align: left }
 </style>
