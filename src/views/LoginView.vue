@@ -3,61 +3,116 @@
     <div class="login-panel">
       <section class="brand-panel">
         <div class="wordmark">
-          <img src="../chengda.png" alt="成达集团 CHENGDA GROUP">
-          <div><h1>成达汽车 CRM</h1><p>客户与售后管理系统</p></div>
+          <div class="logo-box">
+            <img src="../chengda.png" alt="成达集团 CHENGDA GROUP" />
+          </div>
+          <div>
+            <h1>成达汽车 CRM</h1>
+            <p>客户经营与售后协同平台</p>
+          </div>
         </div>
+
         <svg class="illustration" viewBox="0 0 500 280" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="body" x2="0.12" y2="1">
-              <stop stop-color="#4989ea" stop-opacity=".38" /><stop offset="1" stop-color="#15325d" stop-opacity=".24" />
+              <stop stop-color="#4989ea" stop-opacity=".42" />
+              <stop offset="1" stop-color="#15325d" stop-opacity=".22" />
             </linearGradient>
             <pattern id="lines" width="38" height="38" patternUnits="userSpaceOnUse">
-              <path d="M0 38V0H38" stroke="#426091" stroke-width=".7" opacity=".55" />
+              <path d="M0 38V0H38" stroke="#426091" stroke-width=".7" opacity=".42" />
             </pattern>
           </defs>
-          <path fill="url(#lines)" d="M0 0h500v280H0z"/>
-          <g stroke="#658abc" opacity=".5" stroke-dasharray="4 5">
-            <path d="M0 80H500M0 191H500M0 225H500M126 18V262M382 18V262"/>
+          <path fill="url(#lines)" d="M0 0h500v280H0z" />
+          <g stroke="#658abc" opacity=".45" stroke-dasharray="4 5">
+            <path d="M0 80H500M0 191H500M0 225H500M126 18V262M382 18V262" />
           </g>
-          <path d="M0 226H500" stroke="#7ea3dc" opacity=".65"/>
+          <path d="M0 226H500" stroke="#7ea3dc" opacity=".6" />
           <g stroke="#96c4ff" stroke-width="1.6" stroke-linejoin="round">
-            <path fill="url(#body)" d="M37 189l8-43 34-14 75-41q14-8 32-9 55-5 102 0 22 2 43 15l62 37 47 12q21 6 25 24l6 23-9 9-35 5a47 47 0 1 0-92 1H172a47 47 0 1 0-92-2l-33-5Z"/>
-            <path d="M105 132l54-34q13-7 35-8l32-1-4 41zM236 89l46 1q21 1 36 11l49 30-130-1zM222 131l-3 61M139 132l17 17M332 133l-15 58H187M48 157l50-4-20 15-31 1M414 151l43 8 5 10-34-5zM164 146l215-6M242 145h20M180 147h16"/>
+            <path
+              fill="url(#body)"
+              d="M37 189l8-43 34-14 75-41q14-8 32-9 55-5 102 0 22 2 43 15l62 37 47 12q21 6 25 24l6 23-9 9-35 5a47 47 0 1 0-92 1H172a47 47 0 1 0-92-2l-33-5Z"
+            />
+            <path
+              d="M105 132l54-34q13-7 35-8l32-1-4 41zM236 89l46 1q21 1 36 11l49 30-130-1zM222 131l-3 61M139 132l17 17M332 133l-15 58H187M48 157l50-4-20 15-31 1M414 151l43 8 5 10-34-5zM164 146l215-6M242 145h20M180 147h16"
+            />
             <g id="wheel">
-              <circle cx="126" cy="190" r="35" fill="#182f50"/><circle cx="126" cy="190" r="23" stroke="#6090cd"/>
-              <circle cx="126" cy="190" r="7"/><path d="M126 167v16m0 14v16m-23-23h16m14 0h16m-39-16 11 11m10 10 11 11m0-32-11 11m-10 10-11 11" stroke="#6090cd"/>
+              <circle cx="126" cy="190" r="35" fill="#182f50" />
+              <circle cx="126" cy="190" r="23" stroke="#6090cd" />
+              <circle cx="126" cy="190" r="7" />
+              <path
+                d="M126 167v16m0 14v16m-23-23h16m14 0h16m-39-16 11 11m10 10 11 11m0-32-11 11m-10 10-11 11"
+                stroke="#6090cd"
+              />
             </g>
-            <use href="#wheel" x="255"/>
+            <use href="#wheel" x="255" />
           </g>
           <path d="M126 248h255m-255-5v10m255-10v10" stroke="#6f9ada" />
         </svg>
-        <span class="caption">CHENGDA GROUP</span>
+
+        <div class="brand-foot">
+          <span class="caption">CHENGDA GROUP</span>
+          <span class="foot-meta">多园区 · 多品牌统一业务平台</span>
+        </div>
       </section>
+
       <section class="login-form">
-        <h2>欢迎登录</h2>
+        <div class="form-head">
+          <h2>欢迎登录</h2>
+          <p class="form-sub">请使用企业微信、飞书免登或员工手机号登录</p>
+        </div>
+
         <el-tabs v-model="tab" stretch>
           <el-tab-pane label="账号密码登录" name="password">
             <el-form label-position="top" size="large" @submit.prevent="login">
               <el-form-item label="登录端">
-                <el-radio-group v-model="terminal"><el-radio-button value="wecom">企业微信</el-radio-button><el-radio-button value="feishu">飞书</el-radio-button></el-radio-group>
+                <el-radio-group v-model="terminal">
+                  <el-radio-button value="wecom">企业微信</el-radio-button>
+                  <el-radio-button value="feishu">飞书</el-radio-button>
+                </el-radio-group>
               </el-form-item>
-              <el-form-item label="手机号"><el-input v-model.trim="phone" prefix-icon="Iphone" autocomplete="off" inputmode="tel" placeholder="请输入演示手机号" /></el-form-item>
-              <el-form-item label="密码"><el-input v-model="password" prefix-icon="Lock" type="password" show-password autocomplete="off" placeholder="请输入演示密码" /></el-form-item>
-              <el-button type="primary" native-type="submit" style="width:100%">登录</el-button>
+              <el-form-item label="手机号">
+                <el-input
+                  v-model.trim="phone"
+                  prefix-icon="Iphone"
+                  autocomplete="off"
+                  inputmode="tel"
+                  placeholder="请输入 11 位手机号"
+                />
+              </el-form-item>
+              <el-form-item label="密码">
+                <el-input
+                  v-model="password"
+                  prefix-icon="Lock"
+                  type="password"
+                  show-password
+                  autocomplete="off"
+                  placeholder="请输入密码"
+                />
+              </el-form-item>
+              <el-button type="primary" native-type="submit" class="submit-btn">登 录</el-button>
             </el-form>
           </el-tab-pane>
-          <el-tab-pane label="快捷免登" name="quick">
-            <template v-for="group in ['wecom','feishu']" :key="group">
-              <h3>{{ group === 'wecom' ? '企业微信' : '飞书' }}</h3>
+
+          <el-tab-pane label="企业免登" name="quick">
+            <template v-for="group in ['wecom', 'feishu']" :key="group">
+              <h3>
+                <span class="dot" :class="group" />
+                {{ group === 'wecom' ? '企业微信免登' : '飞书免登' }}
+              </h3>
               <div class="roles">
-                <el-button v-for="role in ROLES.filter(r => r.terminal === group)" :key="role.code" @click="enter(role.code)">
+                <el-button
+                  v-for="role in ROLES.filter((r) => r.terminal === group)"
+                  :key="role.code"
+                  @click="enter(role.code)"
+                >
                   {{ role.name }}
                 </el-button>
               </div>
             </template>
           </el-tab-pane>
         </el-tabs>
-        <p class="subtle">演示环境 · 使用模拟账号与业务数据</p>
+
+        <p class="copyright">© 2026 成达汽车集团 · 内部业务系统</p>
       </section>
     </div>
   </main>
@@ -76,10 +131,12 @@ const tab = ref('password')
 const terminal = ref('wecom')
 const phone = ref('13812345678')
 const password = ref('12345678')
+
 function enter(code: string, number?: string) {
   auth.loginAs(code, number)
   router.replace(auth.homePath)
 }
+
 function login() {
   if (!/^1\d{10}$/.test(phone.value)) return ElMessage.warning('请输入正确的 11 位手机号')
   if (!password.value) return ElMessage.warning('请输入密码')
@@ -88,35 +145,227 @@ function login() {
 </script>
 
 <style scoped>
-.login-page { display: grid; place-items: center; min-height: 100%; padding: 32px; background: var(--cd-bg) }
-.login-panel { display: grid; grid-template-columns: 1.1fr 1fr; width: min(940px,100%); border-radius: 16px; overflow: hidden; background: white; box-shadow: 0 16px 60px #223e6814 }
-.brand-panel { background: var(--cd-nav); color: white; padding: 52px 0 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 26px }
-.wordmark { display: flex; gap: 20px; align-items: center; margin-inline: 10% }
-.wordmark img { width: 74px; padding: 8px; background: white; border-radius: 9px }
-h1 { font-size: clamp(22px,2.2vw,29px); font-weight: 650 }
-.wordmark p { color: #b9cce8; font-size: 15px; letter-spacing: 2px; margin-top: 4px }
-.illustration { width: 100% }
-.caption { margin-left: 10%; color: #adc2e1; letter-spacing: 3px; font-size: 11px }
-.login-form { padding: 48px clamp(32px,4vw,56px) 36px; min-width: 0; display: flex; flex-direction: column; min-height: 536px }
-.login-form h2 { font-size: 23px; margin-bottom: 17px }
-.login-form :deep(.el-tabs__header) { margin-bottom: 22px }
-.login-form :deep(.el-form-item__label) { font-size: 13px }
-.login-form :deep(.el-radio-group) { width: 100%; display: grid; grid-template-columns: 1fr 1fr }
-.login-form :deep(.el-radio-button__inner) { width: 100% }
-.subtle { text-align: center; margin-top: auto; padding-top: 24px }
-.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 20px }
-.roles .el-button { margin: 0; height: 40px; padding: 0 4px; font-size: 13px }
-h3 { font-size: 13px; font-weight: 500; color: var(--cd-muted) }
-@media(max-width: 800px) {
-  .login-page { padding: 16px }
-  .login-panel { max-width: 460px; grid-template-columns: 1fr }
-  .brand-panel { padding: 20px 0 }
-  .wordmark { margin-inline: 24px; gap: 14px }
-  .wordmark img { width: 52px; padding: 5px }
-  .wordmark p { font-size: 12px }
-  .caption, .illustration { display: none }
-  .login-form { padding: 22px; min-height: 0 }
-  .login-form h2 { font-size: 19px; margin-bottom: 10px }
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 32px;
+  background: radial-gradient(circle at 20% 20%, #e9f0fb 0%, #f4f6fa 55%, #edf1f8 100%);
 }
-@media(max-width: 360px) { .roles { grid-template-columns: 1fr } }
+
+.login-panel {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  width: min(960px, 100%);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 24px 64px rgba(15, 31, 56, 0.12);
+}
+
+.brand-panel {
+  background: linear-gradient(155deg, #0d1d36 0%, #15315b 100%);
+  color: #ffffff;
+  padding: 48px 0 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.wordmark {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-inline: 10%;
+}
+
+.logo-box {
+  width: 72px;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 11px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  flex: none;
+}
+
+.logo-box img {
+  width: 100%;
+  display: block;
+}
+
+h1 {
+  font-size: clamp(22px, 2.1vw, 27px);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.wordmark p {
+  color: #b7cae6;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  margin-top: 5px;
+}
+
+.illustration {
+  width: 100%;
+}
+
+.brand-foot {
+  margin-inline: 10%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.caption {
+  color: #b2c6e4;
+  letter-spacing: 2.5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.foot-meta {
+  font-size: 11.5px;
+  color: #88a4cc;
+}
+
+.login-form {
+  padding: 44px clamp(32px, 4vw, 52px) 32px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 548px;
+}
+
+.form-head {
+  margin-bottom: 18px;
+}
+
+.login-form h2 {
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--cd-text);
+}
+
+.form-sub {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--cd-muted);
+}
+
+.login-form :deep(.el-tabs__header) {
+  margin-bottom: 20px;
+}
+
+.login-form :deep(.el-form-item__label) {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.login-form :deep(.el-radio-group) {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.login-form :deep(.el-radio-button__inner) {
+  width: 100%;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 6px;
+  height: 42px;
+  font-size: 14px;
+}
+
+.copyright {
+  text-align: center;
+  margin-top: auto;
+  padding-top: 22px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 20px;
+}
+
+.roles .el-button {
+  margin: 0;
+  height: 39px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+h3 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.dot.wecom {
+  background: #215ed4;
+}
+
+.dot.feishu {
+  background: #077961;
+}
+
+@media (max-width: 820px) {
+  .login-page {
+    padding: 16px;
+  }
+  .login-panel {
+    max-width: 460px;
+    grid-template-columns: 1fr;
+  }
+  .brand-panel {
+    padding: 22px 0;
+  }
+  .wordmark {
+    margin-inline: 24px;
+    gap: 14px;
+  }
+  .logo-box {
+    width: 52px;
+    padding: 5px;
+  }
+  .wordmark p {
+    font-size: 12px;
+  }
+  .brand-foot,
+  .illustration {
+    display: none;
+  }
+  .login-form {
+    padding: 24px;
+    min-height: 0;
+  }
+  .login-form h2 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 360px) {
+  .roles {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

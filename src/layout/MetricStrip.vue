@@ -1,7 +1,12 @@
 <template>
   <div class="kpi-grid">
     <div v-for="item in items" :key="item.label" class="kpi-card">
-      <div class="kpi-label"><el-icon><component :is="item.icon" /></el-icon>{{ item.label }}</div>
+      <div class="kpi-head">
+        <span class="kpi-label">{{ item.label }}</span>
+        <span class="kpi-icon-badge">
+          <el-icon><component :is="item.icon" /></el-icon>
+        </span>
+      </div>
       <div class="kpi-value">{{ item.value }}</div>
       <div class="kpi-sub">{{ item.note }}</div>
     </div>
