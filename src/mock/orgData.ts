@@ -71,15 +71,30 @@ export const ROLES: RoleDefinition[] = [
     name: '招揽专员',
     terminal: 'wecom',
     scopeType: 'SELF',
-    scopeLabel: '本人负责客户/招揽名单',
-    description: '企微端：招揽名单采集（含单/多张截图 OCR 人工校对）、招揽查询与 P1 跟进',
+    scopeLabel: '本人负责客户/招揽线索',
+    description: '企微端：招揽线索采集（含单/多张截图 OCR 人工校对）、招揽查询与跟进',
     canViewOverview: false,
     canImport: true,
     canManageAccount: false,
     canEditTarget: false,
     masking: { phone: 'full', amount: 'masked', complaint: 'summary' },
     defaultOrg: { parkId: 'park-1', brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达别克旗舰店' },
-    allowedMenus: ['/workbench', '/customer', '/solicitation', '/ai-call']
+    allowedMenus: ['/workbench', '/customer', '/solicitation']
+  },
+  {
+    code: 'CS_CALLBACK',
+    name: '客服回访专员',
+    terminal: 'wecom',
+    scopeType: 'STORE',
+    scopeLabel: '本门店回访与客诉台账',
+    description: '企微端：内访管理（售后/售前回访）、客诉台账查询及授权通话录音解析',
+    canViewOverview: false,
+    canImport: true,
+    canManageAccount: false,
+    canEditTarget: false,
+    masking: { phone: 'full', amount: 'masked', complaint: 'full' },
+    defaultOrg: { parkId: 'park-1', brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达别克旗舰店' },
+    allowedMenus: ['/workbench', '/customer', '/callback', '/complaint', '/ai-call']
   },
   {
     code: 'SA_FULL_SERVICE',
@@ -94,22 +109,22 @@ export const ROLES: RoleDefinition[] = [
     canEditTarget: false,
     masking: { phone: 'full', amount: 'full', complaint: 'summary' },
     defaultOrg: { parkId: 'park-1', brandId: 'brand-qnx', storeId: 's-11', displayName: '成达全能修城东店' },
-    allowedMenus: ['/workbench', '/customer', '/repair']
+    allowedMenus: ['/workbench', '/repair', '/repair/sa-order', '/customer']
   },
   {
     code: 'SYS_ADMIN',
     name: '超级管理员',
     terminal: 'wecom',
     scopeType: 'ALL',
-    scopeLabel: '全集团管理配置',
+    scopeLabel: '全集团系统账号与组织管理',
     description: '企微端：基础账号管理、14 固定角色分配（兼岗合并生效）、停用轻量交接、重置密码',
     canViewOverview: true,
-    canImport: true,
+    canImport: false,
     canManageAccount: true,
-    canEditTarget: true,
-    masking: { phone: 'masked', amount: 'full', complaint: 'summary' },
+    canEditTarget: false,
+    masking: { phone: 'masked', amount: 'masked', complaint: 'summary' },
     defaultOrg: { displayName: '成达汽车集团总部' },
-    allowedMenus: ['/workbench', '/dashboard/overview', '/accounts', '/target', '/customer', '/repair', '/solicitation', '/renewal', '/accident', '/callback', '/complaint']
+    allowedMenus: ['/accounts', '/dashboard/overview']
   },
   {
     code: 'GROUP_EXEC',
@@ -160,23 +175,24 @@ export const ROLES: RoleDefinition[] = [
 
 // 顺序即导航展示顺序。角色和使用端的交集由 auth 统一计算。
 export const NAV_ITEMS: NavItem[] = [
-  { path: '/workbench', title: '工作台', moduleName: '', phase: 'P0', icon: 'Grid', terminals: ['wecom'] },
-  { path: '/repair', title: '维修工单', moduleName: '客户与售后', phase: 'P0', icon: 'Tools', terminals: ['wecom'] },
-  { path: '/customer', title: '车主车辆', moduleName: '客户与售后', phase: 'P0', icon: 'Van', terminals: ['wecom'] },
-  { path: '/solicitation', title: '招揽名单', moduleName: '客户运营', phase: 'P0', icon: 'Postcard', terminals: ['wecom'] },
-  { path: '/renewal', title: '续保名单', moduleName: '客户运营', phase: 'P0', icon: 'DocumentChecked', terminals: ['wecom'] },
+  { path: '/workbench', title: '工作台', moduleName: '概览', phase: 'P0', icon: 'Grid', terminals: ['wecom'] },
+  { path: '/dashboard/overview', title: '经营总览', moduleName: '概览', phase: 'P0', icon: 'DataBoard', terminals: ['wecom', 'feishu'] },
+  { path: '/repair', title: '维修工单', moduleName: '售后维修', phase: 'P0', icon: 'Tools', terminals: ['wecom'] },
+  { path: '/repair/sa-order', title: '全能修开单', moduleName: '售后维修', phase: 'P0', icon: 'EditPen', terminals: ['wecom'] },
+  { path: '/customer', title: '车主车辆', moduleName: '售后维修', phase: 'P0', icon: 'Van', terminals: ['wecom'] },
+  { path: '/solicitation', title: '招揽线索', moduleName: '客户运营', phase: 'P0', icon: 'Postcard', terminals: ['wecom'] },
+  { path: '/renewal', title: '续保线索', moduleName: '客户运营', phase: 'P0', icon: 'DocumentChecked', terminals: ['wecom'] },
   { path: '/accident', title: '事故线索', moduleName: '客户运营', phase: 'P0', icon: 'Warning', terminals: ['wecom'], pendingConfirm: true },
-  { path: '/callback', title: '回访管理', moduleName: '客户服务', phase: 'P0', icon: 'Headset', terminals: ['wecom'] },
+  { path: '/callback', title: '内访管理', moduleName: '客户服务', phase: 'P0', icon: 'Headset', terminals: ['wecom'] },
   { path: '/complaint', title: '客诉台账', moduleName: '客户服务', phase: 'P0', icon: 'ChatDotRound', terminals: ['wecom'] },
-  { path: '/dashboard/overview', title: '经营总览', moduleName: '经营分析', phase: 'P0', icon: 'DataBoard', terminals: ['wecom', 'feishu'] },
-  { path: '/dashboard/aftersales', title: '售后产值', moduleName: '经营分析', phase: 'P0', icon: 'TrendCharts', terminals: ['feishu'] },
-  { path: '/dashboard/warfare', title: '招揽与续保', moduleName: '经营分析', phase: 'P0', icon: 'DataAnalysis', terminals: ['feishu'] },
-  { path: '/dashboard/service', title: '回访与客诉', moduleName: '经营分析', phase: 'P0', icon: 'Service', terminals: ['feishu'] },
-  { path: '/dashboard/accident', title: '事故与送修', moduleName: '经营分析', phase: 'P0', icon: 'Van', terminals: ['feishu'], pendingConfirm: true },
-  { path: '/target', title: '目标维护', moduleName: '经营分析', phase: 'P0', icon: 'Aim', terminals: ['wecom'] },
+  { path: '/dashboard/aftersales', title: '售后产值', moduleName: '经营看板', phase: 'P0', icon: 'TrendCharts', terminals: ['feishu'] },
+  { path: '/dashboard/warfare', title: '招揽与续保', moduleName: '经营看板', phase: 'P0', icon: 'DataAnalysis', terminals: ['feishu'] },
+  { path: '/dashboard/service', title: '回访与客诉', moduleName: '经营看板', phase: 'P0', icon: 'Service', terminals: ['feishu'] },
+  { path: '/dashboard/accident', title: '事故与送修', moduleName: '经营看板', phase: 'P0', icon: 'Van', terminals: ['feishu'], pendingConfirm: true },
+  { path: '/target', title: '目标维护', moduleName: '经营看板', phase: 'P0', icon: 'Aim', terminals: ['wecom'] },
   { path: '/ai-chat', title: '经营分析问答', moduleName: 'AI 应用', phase: 'P1', icon: 'MagicStick', terminals: ['feishu'] },
   { path: '/ai-call', title: '通话录音解析', moduleName: 'AI 应用', phase: 'P1', icon: 'Microphone', terminals: ['wecom'] },
-  { path: '/accounts', title: '账号与角色', moduleName: '系统管理', phase: 'P0', icon: 'Setting', terminals: ['wecom', 'feishu'] }
+  { path: '/accounts', title: '账号管理', moduleName: '系统管理', phase: 'P0', icon: 'Setting', terminals: ['wecom', 'feishu'] }
 ]
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [

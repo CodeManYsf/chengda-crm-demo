@@ -303,7 +303,7 @@ nav {
 }
 
 .group {
-  padding: 14px 12px 6px;
+  padding: 11px 12px 4px;
   font-size: 11px;
   font-weight: 500;
   color: #7d96bc;
@@ -311,12 +311,12 @@ nav {
 }
 
 nav a {
-  height: 40px;
+  height: 36px;
   display: flex;
   align-items: center;
   padding: 0 12px;
-  gap: 11px;
-  margin-bottom: 3px;
+  gap: 10px;
+  margin-bottom: 2px;
   border-radius: 7px;
   color: #c5d3e8;
   text-decoration: none;

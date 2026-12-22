@@ -48,8 +48,9 @@ export const useAuthStore = defineStore('auth', () => {
       STORE_MANAGER: '陈志强',
       AFTER_SALES_CLERK: '林晓燕',
       SOLICITATION_SPECIALIST: '赵敏',
+      CS_CALLBACK: '王丽华',
       SA_FULL_SERVICE: '周伟明',
-      SYS_ADMIN: '系统超管',
+      SYS_ADMIN: '系统管理员',
       GROUP_EXEC: '张建国',
       BRAND_MANAGER: '李明',
       GROUP_FINANCE: '刘芳'

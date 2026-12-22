@@ -95,6 +95,7 @@ const subjects: Record<string, string> = {
 const subject = subjects[key]
 
 const notices: Record<string, string> = {
+  saOrder: '仅全能修门店服务顾问可开立全能修维修工单',
   target: '暂无已配置的目标与预警阈值数据',
   aftersales: '暂无机电与钣喷分类产值数据',
   warfare: '暂无招揽与续保战力统计数据',

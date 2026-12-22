@@ -24,6 +24,7 @@ const router = createRouter({
         { path: 'dashboard/accident', name: 'AccidentDashboard', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'accidentDash' } },
         { path: 'customer', name: 'Customer', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'customer' } },
         { path: 'repair', name: 'Repair', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'repair' } },
+        { path: 'repair/sa-order', name: 'SaOrder', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'saOrder' } },
         { path: 'solicitation', name: 'Solicitation', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'solicitation' } },
         { path: 'renewal', name: 'Renewal', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'renewal' } },
         { path: 'accident', name: 'Accident', component: () => import('@/views/ModulePlaceholderView.vue'), meta: { key: 'accident' } },

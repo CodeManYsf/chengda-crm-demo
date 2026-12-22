@@ -2,7 +2,7 @@
   <div class="page">
     <div class="page-header">
       <div class="inline">
-        <h1 class="page-title">账号与角色</h1>
+        <h1 class="page-title">账号管理</h1>
         <span class="subtle">共 {{ accounts.length }} 个账号</span>
       </div>
     </div>
