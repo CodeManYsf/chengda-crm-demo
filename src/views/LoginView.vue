@@ -58,63 +58,74 @@
       <section class="login-form">
         <div class="form-head">
           <h2>欢迎登录</h2>
-          <p class="form-sub">请使用企业微信、飞书免登或员工手机号登录</p>
+          <p class="form-sub">请使用员工手机号及密码登录系统</p>
         </div>
 
-        <el-tabs v-model="tab" stretch>
-          <el-tab-pane label="账号密码登录" name="password">
-            <el-form label-position="top" size="large" @submit.prevent="login">
-              <el-form-item label="登录端">
-                <el-radio-group v-model="terminal">
-                  <el-radio-button value="wecom">企业微信</el-radio-button>
-                  <el-radio-button value="feishu">飞书</el-radio-button>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item label="手机号">
-                <el-input
-                  v-model.trim="phone"
-                  prefix-icon="Iphone"
-                  autocomplete="off"
-                  inputmode="tel"
-                  placeholder="请输入 11 位手机号"
-                />
-              </el-form-item>
-              <el-form-item label="密码">
-                <el-input
-                  v-model="password"
-                  prefix-icon="Lock"
-                  type="password"
-                  show-password
-                  autocomplete="off"
-                  placeholder="请输入密码"
-                />
-              </el-form-item>
-              <el-button type="primary" native-type="submit" class="submit-btn">登 录</el-button>
-            </el-form>
-          </el-tab-pane>
+        <el-form label-position="top" size="large" @submit.prevent="login">
+          <el-form-item label="手机号">
+            <el-input
+              v-model.trim="phone"
+              prefix-icon="Iphone"
+              autocomplete="off"
+              inputmode="tel"
+              placeholder="请输入 11 位手机号"
+            />
+          </el-form-item>
+          <el-form-item label="密码">
+            <el-input
+              v-model="password"
+              prefix-icon="Lock"
+              type="password"
+              show-password
+              autocomplete="off"
+              placeholder="请输入密码"
+            />
+          </el-form-item>
+          <el-button type="primary" native-type="submit" class="submit-btn">登 录</el-button>
+          <div class="reset-hint">忘记密码请联系系统管理员重置</div>
+        </el-form>
 
-          <el-tab-pane label="企业免登" name="quick">
-            <template v-for="group in ['wecom', 'feishu']" :key="group">
-              <h3>
-                <span class="dot" :class="group" />
-                {{ group === 'wecom' ? '企业微信免登' : '飞书免登' }}
-              </h3>
-              <div class="roles">
-                <el-button
-                  v-for="role in ROLES.filter((r) => r.terminal === group)"
-                  :key="role.code"
-                  @click="enter(role.code)"
-                >
-                  {{ role.name }}
-                </el-button>
-              </div>
-            </template>
-          </el-tab-pane>
-        </el-tabs>
+        <div class="sso-divider">
+          <span>其他登录方式</span>
+        </div>
+
+        <div class="sso-row">
+          <el-button class="sso-btn wecom" @click="openSso('wecom')">
+            <span class="sso-dot wecom" />
+            企业微信登录
+          </el-button>
+          <el-button class="sso-btn feishu" @click="openSso('feishu')">
+            <span class="sso-dot feishu" />
+            飞书登录
+          </el-button>
+        </div>
 
         <p class="copyright">© 2026 成达汽车集团 · 内部业务系统</p>
       </section>
     </div>
+
+    <!-- 企业免登身份选择弹窗 -->
+    <el-dialog
+      v-model="ssoDialogVisible"
+      :title="ssoTerminal === 'wecom' ? '企业微信授权登录' : '飞书授权登录'"
+      width="420px"
+    >
+      <p class="sso-dialog-tip">请选择当前授权登录的员工身份：</p>
+      <div class="sso-role-list">
+        <button
+          v-for="role in ROLES.filter((r) => r.terminal === ssoTerminal)"
+          :key="role.code"
+          class="sso-role-item"
+          @click="enter(role.code)"
+        >
+          <div>
+            <div class="sso-role-name">{{ role.name }}</div>
+            <div class="sso-role-org">{{ role.defaultOrg.displayName }}</div>
+          </div>
+          <el-icon><ArrowRight /></el-icon>
+        </button>
+      </div>
+    </el-dialog>
   </main>
 </template>
 
@@ -124,15 +135,23 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ROLES } from '@/mock/orgData'
 import { useAuthStore } from '@/stores/auth'
+import type { TerminalType } from '@/types/crm'
 
 const router = useRouter()
 const auth = useAuthStore()
-const tab = ref('password')
-const terminal = ref('wecom')
 const phone = ref('13812345678')
 const password = ref('12345678')
 
+const ssoDialogVisible = ref(false)
+const ssoTerminal = ref<TerminalType>('wecom')
+
+function openSso(terminal: TerminalType) {
+  ssoTerminal.value = terminal
+  ssoDialogVisible.value = true
+}
+
 function enter(code: string, number?: string) {
+  ssoDialogVisible.value = false
   auth.loginAs(code, number)
   router.replace(auth.homePath)
 }
@@ -140,7 +159,7 @@ function enter(code: string, number?: string) {
 function login() {
   if (!/^1\d{10}$/.test(phone.value)) return ElMessage.warning('请输入正确的 11 位手机号')
   if (!password.value) return ElMessage.warning('请输入密码')
-  enter(terminal.value === 'wecom' ? 'STORE_MANAGER' : 'GROUP_EXEC', phone.value)
+  enter('STORE_MANAGER', phone.value)
 }
 </script>
 
@@ -156,7 +175,7 @@ function login() {
 .login-panel {
   display: grid;
   grid-template-columns: 1.08fr 1fr;
-  width: min(960px, 100%);
+  width: min(940px, 100%);
   border-radius: 16px;
   overflow: hidden;
   background: #ffffff;
@@ -234,15 +253,15 @@ h1 {
 }
 
 .login-form {
-  padding: 44px clamp(32px, 4vw, 52px) 32px;
+  padding: 48px clamp(32px, 4vw, 52px) 32px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: 548px;
+  min-height: 528px;
 }
 
 .form-head {
-  margin-bottom: 18px;
+  margin-bottom: 26px;
 }
 
 .login-form h2 {
@@ -252,13 +271,9 @@ h1 {
 }
 
 .form-sub {
-  margin-top: 5px;
+  margin-top: 6px;
   font-size: 12.5px;
   color: var(--cd-muted);
-}
-
-.login-form :deep(.el-tabs__header) {
-  margin-bottom: 20px;
 }
 
 .login-form :deep(.el-form-item__label) {
@@ -266,66 +281,120 @@ h1 {
   font-weight: 500;
 }
 
-.login-form :deep(.el-radio-group) {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.login-form :deep(.el-radio-button__inner) {
-  width: 100%;
-}
-
 .submit-btn {
   width: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
   height: 42px;
   font-size: 14px;
+}
+
+.reset-hint {
+  margin-top: 12px;
+  text-align: right;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.sso-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0 16px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.sso-divider::before,
+.sso-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cd-border-subtle);
+}
+
+.sso-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.sso-btn {
+  height: 40px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--cd-text);
+  border-color: var(--cd-border);
+}
+
+.sso-btn:hover {
+  border-color: #bfd3f5;
+  background: #f8fbff;
+}
+
+.sso-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  display: inline-block;
+}
+
+.sso-dot.wecom {
+  background: #215ed4;
+}
+
+.sso-dot.feishu {
+  background: #077961;
 }
 
 .copyright {
   text-align: center;
   margin-top: auto;
-  padding-top: 22px;
+  padding-top: 26px;
   font-size: 11.5px;
   color: #94a3b8;
 }
 
-.roles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 10px 0 20px;
-}
-
-.roles .el-button {
-  margin: 0;
-  height: 39px;
-  padding: 0 8px;
-  font-size: 13px;
-}
-
-h3 {
+.sso-dialog-tip {
   font-size: 12.5px;
-  font-weight: 600;
-  color: #475569;
+  color: var(--cd-muted);
+  margin-bottom: 12px;
+}
+
+.sso-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sso-role-item {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--cd-border-subtle);
+  background: #ffffff;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.sso-role-item:hover {
+  background: var(--cd-tint);
+  border-color: #bfd3f5;
 }
 
-.dot.wecom {
-  background: #215ed4;
+.sso-role-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--cd-text);
 }
 
-.dot.feishu {
-  background: #077961;
+.sso-role-org {
+  font-size: 12px;
+  color: var(--cd-muted);
+  margin-top: 2px;
 }
 
 @media (max-width: 820px) {
@@ -355,17 +424,11 @@ h3 {
     display: none;
   }
   .login-form {
-    padding: 24px;
+    padding: 26px 24px;
     min-height: 0;
   }
   .login-form h2 {
     font-size: 19px;
-  }
-}
-
-@media (max-width: 360px) {
-  .roles {
-    grid-template-columns: 1fr;
   }
 }
 </style>
