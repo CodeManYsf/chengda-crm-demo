@@ -80,10 +80,10 @@
               <template #default="{ row }">{{ row.repairType }}<span v-if="row.repairSubType" class="subtle"> · {{ row.repairSubType }}</span></template>
             </el-table-column>
             <el-table-column v-if="!mobile" prop="advisor" label="服务顾问" min-width="92" />
-            <el-table-column label="工单状态" min-width="150">
+            <el-table-column label="工单状态" min-width="116">
               <template #default="{ row }">
-                <span class="status" :class="statusClass(row.status)">{{ row.status }}</span>
-                <span v-if="row.pending" class="status danger pending-tag">待核</span>
+                <span>{{ row.status }}</span>
+                <span v-if="row.pending" class="pending-text">（待核）</span>
               </template>
             </el-table-column>
             <el-table-column label="结算金额" align="right" min-width="110">
@@ -153,11 +153,7 @@
             <el-table :data="current.processes" size="small" border>
               <el-table-column prop="no" label="工序号" width="84" />
               <el-table-column prop="item" label="工序项目" min-width="150" />
-              <el-table-column label="工序状态" width="104">
-                <template #default="{ row }">
-                  <span class="status" :class="statusClass(row.status)">{{ row.status }}</span>
-                </template>
-              </el-table-column>
+              <el-table-column prop="status" label="工序状态" width="96" />
               <el-table-column label="竣工" width="70" align="center">
                 <template #default="{ row }">{{ row.completed ? '是' : '否' }}</template>
               </el-table-column>
@@ -596,8 +592,9 @@ function openExceptions(row: RepairBatch) {
   width: 170px;
 }
 
-.pending-tag {
-  margin-left: 6px;
+.pending-text {
+  color: var(--el-color-danger);
+  font-size: 12px;
 }
 
 .num-wait {

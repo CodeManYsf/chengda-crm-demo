@@ -382,11 +382,7 @@
                 <span v-if="row.driverPhone" class="subtle"> · {{ displayPhone(row.driverPhone) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="工单状态" width="96">
-              <template #default="{ row }">
-                <span class="status" :class="orderStatusClass(row.status)">{{ row.status }}</span>
-              </template>
-            </el-table-column>
+            <el-table-column prop="status" label="工单状态" width="90" />
             <el-table-column label="结算金额" align="right" min-width="106">
               <template #default="{ row }">
                 {{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}
@@ -449,12 +445,6 @@ const pendingRecords = computed(() => scopedRecords.value.filter((r) => r.relati
 
 function storeName(id: string) {
   return STORES.find((s) => s.id === id)?.name ?? id
-}
-
-function orderStatusClass(s: string) {
-  if (['已结算', '已交车'].includes(s)) return 'good'
-  if (s === '待结算') return 'wait'
-  return 'active-state'
 }
 
 function relatedOrders(record: VehicleRecord) {
