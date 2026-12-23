@@ -5,7 +5,7 @@
         <h1 class="page-title">维修工单</h1>
         <span class="subtle desktop-only">{{ updated }}</span>
       </div>
-      <el-button v-if="auth.currentRole.canImport" type="primary" icon="Upload" @click="openImport">
+      <el-button v-if="auth.currentRole.canImport" type="primary" icon="Download" @click="openImport">
         导入维修原表
       </el-button>
     </div>
