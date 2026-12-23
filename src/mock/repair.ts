@@ -152,7 +152,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     receivable: 2380, received: 2380, batchId: 'PB-20261215-03'
   }),
   seed({
-    id: 'ARO26122006', storeId: 's-5', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '王东',
+    id: 'ARO26122006', storeId: 's-5', sourceSystem: '大众售后系统', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '王东',
     vin: 'LSVNV4A41N2061234', plate: '苏A·B3K71', brand: '上汽大众', model: '帕萨特 330TSI 豪华版', mileage: 36100,
     ownerName: '赵丽', ownerPhone: '13611223344', driverName: '赵伟', driverPhone: '13611223355',
     repairType: '保养', repairSubType: '二保', itemSummary: '二保套餐（机油、滤芯、刹车油）',
@@ -162,14 +162,15 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261222-01'
   }),
   seed({
-    id: 'ARO26122008', storeId: 's-5', openedAt: '2026-12-08 10:15', status: '在修', advisor: '王东',
+    id: 'ARO26122008', storeId: 's-5', sourceSystem: '大众售后系统', openedAt: '2026-12-08 10:15', status: '在修', advisor: '王东',
     vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', brand: '上汽大众', model: '途观L 380TSI', mileage: 12800,
-    ownerName: '孙凯', ownerPhone: '13901230987', repairType: '维修', repairSubType: '小修',
+    ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
     itemSummary: '前保险杠异响检查',
-    processes: [{ no: '0001', item: '前保险杠检查', status: '在修', completed: false }]
+    processes: [{ no: '0001', item: '前保险杠检查', status: '在修', completed: false }],
+    pending: '原表车主姓名与联系电话缺失，未以送修人信息代填'
   }),
   seed({
-    id: 'ARO26122010', storeId: 's-11', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
+    id: 'ARO26122010', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
     vin: 'LSVNV4A41N2099321', plate: '鲁B·T8062', brand: '比亚迪', model: '宋PLUS DM-i 冠军版', mileage: 19800,
     ownerName: '沈佳', ownerPhone: '13700876543', repairType: '维修', repairSubType: '常规维修',
     itemSummary: '刹车系统及轮胎更换',
@@ -182,7 +183,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 3260, settleAmount: 3260, receivable: 3260, received: 3260, batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122012', storeId: 's-11', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
+    id: 'ARO26122012', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
     vin: 'LFV3A28K9N3118760', plate: '鲁B·N6X55', brand: '奥迪', model: 'A6L 45TFSI', mileage: 41800.5,
     ownerName: '张建国', ownerPhone: '13900002222', driverName: '张伟', driverPhone: '13900003333',
     repairType: '维修', repairSubType: '机电维修', itemSummary: '发动机故障码诊断、节气门清洗',

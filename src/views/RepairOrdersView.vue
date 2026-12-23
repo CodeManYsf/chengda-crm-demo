@@ -5,9 +5,12 @@
         <h1 class="page-title">维修工单</h1>
         <span class="subtle desktop-only">{{ updated }}</span>
       </div>
-      <el-button v-if="auth.currentRole.canImport" type="primary" icon="Download" @click="openImport">
-        导入维修原表
-      </el-button>
+      <div class="header-actions">
+        <el-button v-if="auth.currentRole.canExport" icon="Upload" @click="exportCsv">导出</el-button>
+        <el-button v-if="auth.currentRole.canImport" type="primary" icon="Download" @click="openImport">
+          导入维修原表
+        </el-button>
+      </div>
     </div>
 
     <section class="section-card">
@@ -63,7 +66,7 @@
             <el-checkbox v-model="pendingOnly">仅看待核工单</el-checkbox>
           </div>
 
-          <el-table :data="filtered" row-key="id" empty-text="当前条件下没有维修工单">
+          <el-table :data="pagedOrders" row-key="id" empty-text="当前条件下没有维修工单">
             <el-table-column label="维修工单号" min-width="132">
               <template #default="{ row }">
                 <button class="text-action" @click="openDetail(row)">{{ row.id }}</button>
@@ -93,14 +96,25 @@
             </el-table-column>
             <el-table-column v-if="!narrow" prop="openedAt" label="开单时间" align="right" min-width="136" />
           </el-table>
-          <div class="footer-note">
-            共 {{ filtered.length }} 张工单 · 待核 {{ pendingCount }} 张 · {{ auth.currentRole.scopeLabel }}
+          <div class="table-footer">
+            <span class="subtle">
+              共 {{ filtered.length }} 张工单 · 待核 {{ pendingCount }} 张 · {{ auth.currentRole.scopeLabel }}
+            </span>
+            <el-pagination
+              v-model:current-page="orderPage"
+              v-model:page-size="orderPageSize"
+              :total="filtered.length"
+              :page-sizes="[10, 20, 50]"
+              :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
+              size="small"
+              background
+            />
           </div>
         </el-tab-pane>
 
         <!-- 导入批次与异常 -->
         <el-tab-pane label="导入批次" name="batches">
-          <el-table :data="scopedBatches" empty-text="暂无导入批次">
+          <el-table :data="pagedBatches" empty-text="暂无导入批次">
             <el-table-column prop="id" label="批次号" min-width="150" />
             <el-table-column prop="template" label="识别来源" min-width="180" show-overflow-tooltip />
             <el-table-column label="所属门店" min-width="150" show-overflow-tooltip>
@@ -118,11 +132,23 @@
             <el-table-column prop="time" label="导入时间" align="right" min-width="140" />
             <el-table-column label="操作" width="96" align="right">
               <template #default="{ row }">
-                <button class="text-action" @click="openExceptions(row)">核对异常</button>
+                <button v-if="row.pending > 0" class="text-action" @click="openExceptions(row)">核对异常</button>
+                <span v-else class="subtle">无异常</span>
               </template>
             </el-table-column>
           </el-table>
-          <div class="footer-note">{{ auth.currentRole.scopeLabel }}</div>
+          <div class="table-footer">
+            <span class="subtle">共 {{ scopedBatches.length }} 个批次 · {{ auth.currentRole.scopeLabel }}</span>
+            <el-pagination
+              v-model:current-page="batchPage"
+              v-model:page-size="batchPageSize"
+              :total="scopedBatches.length"
+              :page-sizes="[10, 20, 50]"
+              :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
+              size="small"
+              background
+            />
+          </div>
         </el-tab-pane>
       </el-tabs>
     </section>
@@ -131,7 +157,7 @@
     <el-drawer v-model="detailVisible" :title="current?.id" size="560px" @closed="current = null">
       <template v-if="current">
         <div class="drawer-sub">
-          <span class="status" :class="statusClass(current.status)">{{ current.status }}</span>
+          <strong>{{ current.status }}</strong>
           <span class="subtle">{{ current.plate }} · {{ current.brand }} {{ current.model }}</span>
         </div>
         <div v-if="current.pending" class="pending-box">待核：{{ current.pending }}</div>
@@ -281,21 +307,15 @@ function storeName(id: string) {
   return STORES.find((s) => s.id === id)?.name ?? id
 }
 
-function statusClass(s: string) {
-  if (['已结算', '已交车'].includes(s)) return 'good'
-  if (s === '待结算') return 'wait'
-  return 'active-state'
-}
-
 const uniq = (values: string[]) => [...new Set(values)].sort()
 const statusOptions = computed(() => uniq(scopedOrders.value.map((o) => o.status)))
 const brandOptions = computed(() => uniq(scopedOrders.value.map((o) => o.brand)))
 const repairTypeOptions = computed(() => uniq(scopedOrders.value.map((o) => o.repairType)))
 const advisorOptions = computed(() => uniq(scopedOrders.value.map((o) => o.advisor)))
 
-/* ---------- 查询 ---------- */
+/* ---------- 查询与分页 ---------- */
 const timeType = ref<'openedAt' | 'settledAt' | 'deliveredAt'>('openedAt')
-const range = ref<string[] | null>(['2026-12-01', '2026-12-22'])
+const range = ref<string[] | null>(['2026-12-01', '2026-12-23'])
 const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const storeId = ref('')
 const status = ref('')
@@ -304,6 +324,11 @@ const repairType = ref('')
 const advisor = ref('')
 const pendingOnly = ref(false)
 const expanded = ref(false)
+
+const orderPage = ref(1)
+const orderPageSize = ref(10)
+const batchPage = ref(1)
+const batchPageSize = ref(10)
 
 const filtered = computed(() =>
   scopedOrders.value.filter((o) => {
@@ -325,11 +350,25 @@ const filtered = computed(() =>
   })
 )
 
+const pagedOrders = computed(() => {
+  const start = (orderPage.value - 1) * orderPageSize.value
+  return filtered.value.slice(start, start + orderPageSize.value)
+})
+
+const pagedBatches = computed(() => {
+  const start = (batchPage.value - 1) * batchPageSize.value
+  return scopedBatches.value.slice(start, start + batchPageSize.value)
+})
+
+watch([timeType, range, keyword, storeId, status, brand, repairType, advisor, pendingOnly], () => {
+  orderPage.value = 1
+})
+
 const pendingCount = computed(() => filtered.value.filter((o) => o.pending).length)
 
 function resetFilters() {
   timeType.value = 'openedAt'
-  range.value = ['2026-12-01', '2026-12-22']
+  range.value = ['2026-12-01', '2026-12-23']
   keyword.value = ''
   storeId.value = ''
   status.value = ''
@@ -337,6 +376,54 @@ function resetFilters() {
   repairType.value = ''
   advisor.value = ''
   pendingOnly.value = false
+  orderPage.value = 1
+}
+
+/* ---------- 导出（受权限管控） ---------- */
+function exportCsv() {
+  if (!auth.currentRole.canExport) {
+    ElMessage.warning('当前岗位无导出权限')
+    return
+  }
+  const rows = filtered.value
+  if (!rows.length) {
+    ElMessage.warning('当前条件下没有可导出的维修工单')
+    return
+  }
+  const headers = ['维修工单号', '所属门店', '来源系统', '车牌号', 'VIN车架号', '车辆品牌', '车型', '车主姓名', '车主联系电话', '维修类型', '服务顾问', '工单状态', '结算金额', '开单时间', '待核原因']
+  const escapeCell = (v: string) => `"${v.replace(/"/g, '""')}"`
+  const lines = [
+    headers.map(escapeCell).join(','),
+    ...rows.map((o) =>
+      [
+        o.id,
+        storeName(o.storeId),
+        o.sourceSystem,
+        o.plate,
+        o.vin ?? '',
+        o.brand,
+        o.model,
+        o.ownerName || '',
+        o.ownerPhone ? auth.formatPhone(o.ownerPhone) : '',
+        o.repairSubType ? `${o.repairType}·${o.repairSubType}` : o.repairType,
+        o.advisor,
+        o.status,
+        o.settleAmount === null ? '' : auth.formatAmount(o.settleAmount),
+        o.openedAt,
+        o.pending ?? ''
+      ]
+        .map(escapeCell)
+        .join(',')
+    )
+  ]
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = '维修工单_20261223.csv'
+  link.click()
+  URL.revokeObjectURL(url)
+  ElMessage.success(`已导出 ${rows.length} 条维修工单`)
 }
 
 /* ---------- 详情（33 字段） ---------- */
@@ -381,8 +468,8 @@ const groups = computed(() => {
     {
       title: '联系人',
       fields: [
-        ['车主姓名', o.ownerName],
-        ['车主联系电话', auth.formatPhone(o.ownerPhone)],
+        ['车主姓名', o.ownerName || DASH],
+        ['车主联系电话', o.ownerPhone ? auth.formatPhone(o.ownerPhone) : DASH],
         ['送修人姓名', o.driverName || DASH],
         ['送修人手机', o.driverPhone ? auth.formatPhone(o.driverPhone) : DASH]
       ] as [string, string][]
@@ -575,6 +662,22 @@ function openExceptions(row: RepairBatch) {
 </script>
 
 <style scoped>
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--cd-border-subtle);
+}
+
 .toolbar.more {
   border-top: 1px dashed var(--cd-border-subtle);
   background: #fcfdff;

@@ -39,7 +39,7 @@
               <el-button @click="resetFilters">重置</el-button>
             </div>
 
-            <el-table :data="filtered" row-key="id" empty-text="当前条件下没有车主车辆记录">
+            <el-table :data="pagedVehicles" row-key="id" empty-text="当前条件下没有车主车辆记录">
               <el-table-column label="VIN 车架号" min-width="174">
                 <template #default="{ row }">
                   <button class="text-action mono" @click="openDetail(row)">
@@ -82,14 +82,25 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div class="footer-note">
-              共 {{ filtered.length }} 台车辆 · 待核 {{ pendingRecords.length }} 条 · {{ auth.currentRole.scopeLabel }}
+            <div class="table-footer">
+              <span class="subtle">
+                共 {{ filtered.length }} 台车辆 · 待核 {{ pendingRecords.length }} 条 · {{ auth.currentRole.scopeLabel }}
+              </span>
+              <el-pagination
+                v-model:current-page="allPage"
+                v-model:page-size="allPageSize"
+                :total="filtered.length"
+                :page-sizes="[10, 20, 50]"
+                :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
+                size="small"
+                background
+              />
             </div>
           </el-tab-pane>
 
           <!-- 待核记录 -->
           <el-tab-pane :label="`待核记录 (${pendingRecords.length})`" name="pending">
-            <el-table :data="pendingRecords" row-key="id" empty-text="当前无待核记录">
+            <el-table :data="pagedPending" row-key="id" empty-text="当前无待核记录">
               <el-table-column prop="plate" label="车牌号" min-width="102" />
               <el-table-column label="VIN 车架号" min-width="170">
                 <template #default="{ row }">
@@ -117,7 +128,18 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div class="footer-note">{{ auth.currentRole.scopeLabel }}</div>
+            <div class="table-footer">
+              <span class="subtle">共 {{ pendingRecords.length }} 条待核 · {{ auth.currentRole.scopeLabel }}</span>
+              <el-pagination
+                v-model:current-page="pendingPage"
+                v-model:page-size="pendingPageSize"
+                :total="pendingRecords.length"
+                :page-sizes="[10, 20, 50]"
+                :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
+                size="small"
+                background
+              />
+            </div>
           </el-tab-pane>
         </el-tabs>
       </section>
@@ -419,7 +441,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
@@ -464,6 +486,11 @@ const relationStatus = ref<RelationStatus | ''>('')
 const brandOptions = computed(() => [...new Set(scopedRecords.value.map((r) => r.brand))].sort())
 const allBrandCandidates = ['别克', '福特', '极氪', '捷豹', '路虎', '腾势', '方程豹', '特斯拉', '上汽大众', '比亚迪', '奥迪']
 
+const allPage = ref(1)
+const allPageSize = ref(10)
+const pendingPage = ref(1)
+const pendingPageSize = ref(10)
+
 const filtered = computed(() =>
   scopedRecords.value.filter((r) => {
     if (storeId.value && r.serviceStoreId !== storeId.value) return false
@@ -478,11 +505,26 @@ const filtered = computed(() =>
   })
 )
 
+const pagedVehicles = computed(() => {
+  const start = (allPage.value - 1) * allPageSize.value
+  return filtered.value.slice(start, start + allPageSize.value)
+})
+
+const pagedPending = computed(() => {
+  const start = (pendingPage.value - 1) * pendingPageSize.value
+  return pendingRecords.value.slice(start, start + pendingPageSize.value)
+})
+
+watch([keyword, storeId, brand, relationStatus], () => {
+  allPage.value = 1
+})
+
 function resetFilters() {
   keyword.value = ''
   storeId.value = ''
   brand.value = ''
   relationStatus.value = ''
+  allPage.value = 1
 }
 
 /* ---------- 导出（受权限管控） ---------- */
@@ -757,6 +799,16 @@ const watermarkStyle = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--cd-border-subtle);
 }
 
 .toolbar .store-select {
