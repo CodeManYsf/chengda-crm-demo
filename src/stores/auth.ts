@@ -58,9 +58,8 @@ export const useAuthStore = defineStore('auth', () => {
     userName.value = roleMap[roleCode] || '演示用户'
   }
 
-  const homePath = computed(() => currentRole.value.canManageAccount
-    ? '/accounts'
-    : visibleMenus.value[0]?.path || '/login')
+  /** 登录后落地页：该角色菜单中的第一个页面（与侧边栏顺序一致） */
+  const homePath = computed(() => visibleMenus.value[0]?.path || '/login')
 
   function canVisit(path: string) {
     return visibleMenus.value.some(item => item.path === path)
