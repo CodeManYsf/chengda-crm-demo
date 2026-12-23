@@ -130,7 +130,8 @@ export const ROLES: RoleDefinition[] = [
     canExport: true,
     canManageAccount: true,
     canEditTarget: true,
-    masking: { phone: 'masked', amount: 'masked', complaint: 'summary' },
+    // 设计调试期临时开放，后续权限设计阶段再按规则收紧
+    masking: { phone: 'full', amount: 'full', complaint: 'full' },
     defaultOrg: { displayName: '成达汽车集团总部' },
     allowedMenus: [
       '/workbench',
