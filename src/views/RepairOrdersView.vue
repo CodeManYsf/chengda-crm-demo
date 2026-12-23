@@ -200,9 +200,21 @@
 
       <div v-if="validated" class="validate-box">
         <div class="matched-bar">
-          <span class="subtle">自动识别来源</span>
-          <strong>{{ validated.detectedSource }}</strong>
+          <span class="subtle">{{ sourceManual ? '手动指定来源' : '自动识别来源' }}</span>
+          <el-select
+            v-if="switchingSource"
+            v-model="validated.detectedSource"
+            size="small"
+            class="source-switch"
+            @change="onSourceChange"
+          >
+            <el-option v-for="t in IMPORT_TEMPLATES" :key="t" :label="t" :value="t" />
+          </el-select>
+          <strong v-else>{{ validated.detectedSource }}</strong>
           <span class="subtle">· 已匹配 {{ validated.matchedFields }} 个字段</span>
+          <el-button link type="primary" size="small" class="switch-btn" @click="switchingSource = !switchingSource">
+            {{ switchingSource ? '完成' : '切换来源' }}
+          </el-button>
         </div>
         <div class="stat-tiles">
           <div><span>总行数</span><strong>{{ validated.total }}</strong></div>
@@ -247,6 +259,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
 import {
+  IMPORT_TEMPLATES,
   REPAIR_BATCHES,
   REPAIR_ORDERS,
   type ImportException,
@@ -427,10 +440,16 @@ const validated = ref<{
   exceptions: ImportException[]
 } | null>(null)
 const canValidate = computed(() => !!(importForm.storeId && importForm.file))
+const switchingSource = ref(false)
+const sourceManual = ref(false)
 
 watch(
   () => [importForm.storeId, importForm.file],
-  () => (validated.value = null)
+  () => {
+    validated.value = null
+    switchingSource.value = false
+    sourceManual.value = false
+  }
 )
 
 function openImport() {
@@ -443,6 +462,14 @@ function resetImport() {
   importForm.file = ''
   fileList.value = []
   validated.value = null
+  switchingSource.value = false
+  sourceManual.value = false
+}
+
+const SOURCE_FIELD_COUNTS: Record<string, number> = {
+  '别克 DMS 2.0 维修结算明细': 28,
+  '全能修开单导出': 24,
+  '大众售后维修明细': 26
 }
 
 function detectSource(storeId: string) {
@@ -450,6 +477,13 @@ function detectSource(storeId: string) {
   if (store?.isFullService) return '全能修开单导出'
   if (store?.name.includes('大众')) return '大众售后维修明细'
   return '别克 DMS 2.0 维修结算明细'
+}
+
+function onSourceChange(source: string) {
+  if (!validated.value) return
+  validated.value.matchedFields = SOURCE_FIELD_COUNTS[source] ?? 25
+  sourceManual.value = true
+  switchingSource.value = false
 }
 
 function onFileChange(file: UploadFile, files: UploadFiles) {
@@ -464,6 +498,7 @@ function onFileRemove() {
 
 function runValidate() {
   if (!canValidate.value) return
+  const detectedSource = detectSource(importForm.storeId)
   const exceptions: ImportException[] = [
     { row: 12, field: 'VIN 车架号', reason: '缺失，保留工单待核' },
     { row: 27, field: '所属门店', reason: '服务店码未匹配，暂存待核' },
@@ -471,13 +506,15 @@ function runValidate() {
     { row: 93, field: '开单时间', reason: '日期格式无法识别，留空待核' }
   ]
   validated.value = {
-    detectedSource: detectSource(importForm.storeId),
-    matchedFields: 28,
+    detectedSource,
+    matchedFields: SOURCE_FIELD_COUNTS[detectedSource] ?? 28,
     total: 128,
     ok: 124,
     dup: 0,
     exceptions
   }
+  switchingSource.value = false
+  sourceManual.value = false
 }
 
 function confirmImport() {
@@ -650,9 +687,18 @@ function openExceptions(row: RepairBatch) {
 .matched-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
   font-size: 13px;
+}
+
+.source-switch {
+  width: 220px;
+}
+
+.switch-btn {
+  margin-left: auto;
 }
 
 .stat-tiles {
