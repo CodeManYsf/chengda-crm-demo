@@ -83,12 +83,7 @@
               <template #default="{ row }">{{ row.repairType }}<span v-if="row.repairSubType" class="subtle"> · {{ row.repairSubType }}</span></template>
             </el-table-column>
             <el-table-column v-if="!mobile" prop="advisor" label="服务顾问" min-width="92" />
-            <el-table-column label="工单状态" min-width="116">
-              <template #default="{ row }">
-                <span>{{ row.status }}</span>
-                <span v-if="row.pending" class="pending-text">（待核）</span>
-              </template>
-            </el-table-column>
+            <el-table-column prop="status" label="工单状态" min-width="96" />
             <el-table-column label="结算金额" align="right" min-width="110">
               <template #default="{ row }">
                 {{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}
@@ -97,9 +92,7 @@
             <el-table-column v-if="!narrow" prop="openedAt" label="开单时间" align="right" min-width="136" />
           </el-table>
           <div class="table-footer">
-            <span class="subtle">
-              共 {{ filtered.length }} 张工单 · 待核 {{ pendingCount }} 张 · {{ auth.currentRole.scopeLabel }}
-            </span>
+            <span class="subtle">共 {{ filtered.length }} 条</span>
             <el-pagination
               v-model:current-page="orderPage"
               v-model:page-size="orderPageSize"
@@ -138,7 +131,7 @@
             </el-table-column>
           </el-table>
           <div class="table-footer">
-            <span class="subtle">共 {{ scopedBatches.length }} 个批次 · {{ auth.currentRole.scopeLabel }}</span>
+            <span class="subtle">共 {{ scopedBatches.length }} 条</span>
             <el-pagination
               v-model:current-page="batchPage"
               v-model:page-size="batchPageSize"
@@ -363,8 +356,6 @@ const pagedBatches = computed(() => {
 watch([timeType, range, keyword, storeId, status, brand, repairType, advisor, pendingOnly], () => {
   orderPage.value = 1
 })
-
-const pendingCount = computed(() => filtered.value.filter((o) => o.pending).length)
 
 function resetFilters() {
   timeType.value = 'openedAt'
@@ -693,11 +684,6 @@ function openExceptions(row: RepairBatch) {
 
 .toolbar .store-select {
   width: 170px;
-}
-
-.pending-text {
-  color: var(--el-color-danger);
-  font-size: 12px;
 }
 
 .num-wait {

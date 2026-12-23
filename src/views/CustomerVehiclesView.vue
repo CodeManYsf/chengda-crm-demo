@@ -83,9 +83,7 @@
               </el-table-column>
             </el-table>
             <div class="table-footer">
-              <span class="subtle">
-                共 {{ filtered.length }} 台车辆 · 待核 {{ pendingRecords.length }} 条 · {{ auth.currentRole.scopeLabel }}
-              </span>
+              <span class="subtle">共 {{ filtered.length }} 条</span>
               <el-pagination
                 v-model:current-page="allPage"
                 v-model:page-size="allPageSize"
@@ -129,7 +127,7 @@
               </el-table-column>
             </el-table>
             <div class="table-footer">
-              <span class="subtle">共 {{ pendingRecords.length }} 条待核 · {{ auth.currentRole.scopeLabel }}</span>
+              <span class="subtle">共 {{ pendingRecords.length }} 条</span>
               <el-pagination
                 v-model:current-page="pendingPage"
                 v-model:page-size="pendingPageSize"
