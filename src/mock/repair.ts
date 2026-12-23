@@ -49,10 +49,16 @@ export interface RepairOrder {
   actualTotal: number | null // 实收维修总费用（福特专用）
 }
 
+export type FillFieldKey = 'vin' | 'ownerPhone' | 'openedAt'
+
 export interface ImportException {
   row: number
   field: string
   reason: string
+  orderId?: string | null // 可定位到的工单；为空则只能改原表重导
+  fieldKey?: FillFieldKey // 支持在线补填的字段
+  resolved?: boolean // 已在线补填
+  resolvedAt?: string
 }
 
 export interface RepairBatch {
@@ -205,7 +211,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', brand: '上汽大众', model: '途观L 380TSI', mileage: 12800,
     ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
     itemSummary: '前保险杠异响检查',
-    pending: '原表车主姓名与联系电话缺失，未以送修人信息代填'
+    pending: '原表车主联系电话缺失，未以送修人电话代填'
   }),
   seed({
     id: 'ARO26122010', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
@@ -239,9 +245,9 @@ export const REPAIR_BATCHES: RepairBatch[] = [
     id: 'PB-20261222-01', template: '别克 DMS 2.0 维修结算明细', storeId: 's-1', file: '12月维修结算明细_别克.xlsx',
     total: 186, added: 152, updated: 27, dup: 4, pending: 3, time: '2026-12-22 14:20',
     exceptions: [
-      { row: 8, field: 'VIN 车架号', reason: '缺失，关联车辆待核' },
-      { row: 16, field: '所属门店', reason: '服务店码未匹配，暂存待核' },
-      { row: 21, field: '车主联系电话', reason: '原表为空，不用送修人电话代填' }
+      { row: 8, field: 'VIN 车架号', reason: '缺失，关联车辆待核', orderId: 'ARO26122003', fieldKey: 'vin' },
+      { row: 16, field: '所属门店', reason: '服务店码未匹配，暂存待核', orderId: null },
+      { row: 21, field: '车主联系电话', reason: '原表为空，不用送修人电话代填', orderId: 'ARO26122008', fieldKey: 'ownerPhone' }
     ]
   },
   {
@@ -255,6 +261,6 @@ export const REPAIR_BATCHES: RepairBatch[] = [
   {
     id: 'PB-20261215-03', template: '别克 DMS 2.0 维修结算明细', storeId: 's-2', file: '经开店12月维修明细.xlsx',
     total: 92, added: 80, updated: 10, dup: 1, pending: 1, time: '2026-12-15 17:30',
-    exceptions: [{ row: 44, field: '开单时间', reason: '日期格式无法识别，留空待核' }]
+    exceptions: [{ row: 44, field: '开单时间', reason: '日期格式无法识别，留空待核', orderId: null }]
   }
 ]

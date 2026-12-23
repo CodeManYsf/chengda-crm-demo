@@ -168,7 +168,7 @@
             <el-table-column prop="time" label="导入时间" align="right" min-width="140" />
             <el-table-column label="操作" width="96" align="right">
               <template #default="{ row }">
-                <button v-if="row.pending > 0" class="text-action" @click="openExceptions(row)">核对异常</button>
+                <button v-if="row.exceptions.length > 0" class="text-action" @click="openExceptions(row)">核对异常</button>
                 <span v-else class="subtle">无异常</span>
               </template>
             </el-table-column>
@@ -351,12 +351,37 @@
     </el-drawer>
 
     <!-- 批次异常核对 -->
-    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="600px">
-      <p class="subtle exception-tip">异常行需在原表中更正后重新导入，更正前相应工单保留待核状态。</p>
+    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="760px">
+      <p class="subtle exception-tip">
+        可定位到工单的异常支持在线补填，补填后工单即时生效；无法定位工单的异常需在原表更正后重新导入。
+        重导时，已在线补填的字段优先保留，原表空值不覆盖。
+      </p>
       <el-table :data="exceptionBatch?.exceptions ?? []" size="small" border empty-text="本批次无异常">
-        <el-table-column prop="row" label="原行号" width="90" />
-        <el-table-column prop="field" label="字段" width="140" />
-        <el-table-column prop="reason" label="异常说明" min-width="200" />
+        <el-table-column prop="row" label="原行号" width="80" />
+        <el-table-column prop="field" label="字段" width="120" />
+        <el-table-column prop="reason" label="异常说明" min-width="180" />
+        <el-table-column label="处理" min-width="280">
+          <template #default="{ row }">
+            <span v-if="row.resolved" class="subtle">已补填 · {{ row.resolvedAt }}</span>
+            <div v-else-if="row.orderId && row.fieldKey" class="fill-cell">
+              <el-input
+                v-model="fillDrafts[exceptionKey(row)]"
+                size="small"
+                :placeholder="fillHint(row)"
+                :disabled="!auth.currentRole.canImport"
+              />
+              <el-button
+                size="small"
+                type="primary"
+                :disabled="!auth.currentRole.canImport"
+                @click="fillException(row)"
+              >
+                保存
+              </el-button>
+            </div>
+            <span v-else class="subtle">无法定位工单，需改原表重导</span>
+          </template>
+        </el-table-column>
       </el-table>
       <template #footer>
         <el-button type="primary" @click="exceptionVisible = false">知道了</el-button>
@@ -376,6 +401,7 @@ import {
   IMPORT_TEMPLATES,
   REPAIR_BATCHES,
   REPAIR_ORDERS,
+  type FillFieldKey,
   type ImportException,
   type RepairBatch,
   type RepairOrder
@@ -784,6 +810,52 @@ function openExceptions(row: RepairBatch) {
   exceptionBatch.value = row
   exceptionVisible.value = true
 }
+
+/* 在线补填：仅开放可定位到工单的字段，补填后工单即时生效，原表重导时不被空值覆盖 */
+const FILL_RULES: Record<FillFieldKey, { label: string; hint: string; test: (v: string) => boolean }> = {
+  vin: { label: 'VIN', hint: '17 位 VIN 车架号', test: (v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(v) },
+  ownerPhone: { label: '车主联系电话', hint: '11 位手机号', test: (v) => /^1\d{10}$/.test(v) },
+  openedAt: { label: '开单时间', hint: 'YYYY-MM-DD HH:mm', test: (v) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(v) }
+}
+const fillDrafts = reactive<Record<string, string>>({})
+
+function fillHint(exc: ImportException) {
+  return exc.fieldKey ? FILL_RULES[exc.fieldKey].hint : ''
+}
+
+function exceptionKey(exc: ImportException) {
+  return `${exceptionBatch.value?.id}|${exc.row}|${exc.fieldKey}`
+}
+
+function fillException(exc: ImportException) {
+  if (!exceptionBatch.value || !exc.orderId || !exc.fieldKey) return
+  const rule = FILL_RULES[exc.fieldKey]
+  const value = (fillDrafts[exceptionKey(exc)] ?? '').trim()
+  if (!rule.test(value)) {
+    ElMessage.warning(`${rule.label}格式不正确，请按「${rule.hint}」填写`)
+    return
+  }
+  const order = orders.value.find((o) => o.id === exc.orderId)
+  if (!order) {
+    ElMessage.warning('未找到对应工单，请改原表重导')
+    return
+  }
+
+  if (exc.fieldKey === 'vin') order.vin = value.toUpperCase()
+  else if (exc.fieldKey === 'ownerPhone') order.ownerPhone = value
+  else order.openedAt = value
+
+  exc.resolved = true
+  exc.resolvedAt = '2026-12-23 09:50'
+  exceptionBatch.value.pending = exceptionBatch.value.exceptions.filter((e) => !e.resolved).length
+
+  // 该工单在所有批次中已无未处理异常时，清除待核标记
+  const stillOpen = batches.value.some((b) => b.exceptions.some((e) => !e.resolved && e.orderId === exc.orderId))
+  if (!stillOpen) order.pending = null
+
+  delete fillDrafts[exceptionKey(exc)]
+  ElMessage.success(`已补填${rule.label}，工单已更新`)
+}
 </script>
 
 <style scoped>
@@ -1006,5 +1078,11 @@ function openExceptions(row: RepairBatch) {
 
 .exception-tip {
   margin-bottom: 12px;
+}
+
+.fill-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 </style>
