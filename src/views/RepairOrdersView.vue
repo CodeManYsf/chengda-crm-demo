@@ -17,29 +17,31 @@
       <el-tabs v-model="tab">
         <!-- 工单查询 -->
         <el-tab-pane label="工单查询" name="orders">
-          <div class="toolbar">
-            <el-select v-model="timeType" class="time-type" aria-label="时间类型">
-              <el-option label="开单日期" value="openedAt" />
-              <el-option label="结算日期" value="settledAt" />
-              <el-option label="交车日期" value="deliveredAt" />
-            </el-select>
-            <el-date-picker
-              v-model="range"
-              type="daterange"
-              value-format="YYYY-MM-DD"
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-              class="range"
-              aria-label="日期范围"
-            />
+          <div class="toolbar order-filters">
+            <div class="filter-time">
+              <el-select v-model="timeType" class="time-type" aria-label="时间类型">
+                <el-option label="开单日期" value="openedAt" />
+                <el-option label="结算日期" value="settledAt" />
+                <el-option label="交车日期" value="deliveredAt" />
+              </el-select>
+              <el-date-picker
+                v-model="range"
+                type="daterange"
+                value-format="YYYY-MM-DD"
+                range-separator="至"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                class="range"
+                aria-label="日期范围"
+              />
+            </div>
             <el-input
               v-model.trim="keyword"
               class="query"
               clearable
               prefix-icon="Search"
               aria-label="搜索工单"
-              placeholder="工单号、车牌号、VIN 或车主"
+              placeholder="工单号、车牌号、VIN、车主、送修人或电话"
             />
             <el-select v-model="storeId" clearable placeholder="全部门店" class="store-select" aria-label="门店">
               <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
@@ -77,11 +79,16 @@
               </template>
             </el-table-column>
             <el-table-column prop="status" label="工单状态" width="88" />
+            <el-table-column label="待核" width="64">
+              <template #default="{ row }">{{ row.pending ? '待核' : '—' }}</template>
+            </el-table-column>
             <el-table-column label="所属门店" min-width="148" show-overflow-tooltip>
               <template #default="{ row }">{{ storeName(row.storeId) }}</template>
             </el-table-column>
             <el-table-column prop="sourceSystem" label="来源系统" width="118" show-overflow-tooltip />
-            <el-table-column prop="openedAt" label="开单时间" width="146" sortable />
+            <el-table-column label="开单时间" width="146" sortable :sort-by="'openedAt'">
+              <template #default="{ row }">{{ row.openedAt || '—' }}</template>
+            </el-table-column>
             <el-table-column label="维修类型" min-width="130" sortable :sort-by="'repairType'">
               <template #default="{ row }">
                 <span>{{ row.repairType }}</span>
@@ -96,23 +103,23 @@
               </template>
             </el-table-column>
             <el-table-column label="品牌 / 车型" min-width="168" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.brand }} · {{ row.model }}</template>
+              <template #default="{ row }">{{ [row.brand, row.model].filter(Boolean).join(' · ') || '—' }}</template>
             </el-table-column>
             <el-table-column label="维修金额" align="right" width="112" sortable :sort-by="'repairAmount'">
               <template #default="{ row }">
-                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
                 <span v-else>{{ row.repairAmount === null ? '—' : auth.formatAmount(row.repairAmount) }}</span>
               </template>
             </el-table-column>
             <el-table-column label="结算金额" align="right" width="112" sortable :sort-by="'settleAmount'">
               <template #default="{ row }">
-                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
                 <span v-else>{{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}</span>
               </template>
             </el-table-column>
             <el-table-column label="收款金额" align="right" width="112" sortable :sort-by="'received'">
               <template #default="{ row }">
-                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
                 <span v-else>{{ row.received === null ? '—' : auth.formatAmount(row.received) }}</span>
               </template>
             </el-table-column>
@@ -239,6 +246,19 @@
             </el-table>
           </div>
         </section>
+
+        <section v-if="current.extraFields.length > 0" class="detail-group">
+          <h3 class="group-title">
+            来源扩展字段
+            <span class="subtle">{{ current.extraFields.length }} 项 · {{ current.sourceSystem }}</span>
+          </h3>
+          <div class="detail-grid">
+            <div v-for="item in current.extraFields" :key="item.label" class="detail-cell">
+              <span class="detail-label">{{ item.label }}</span>
+              <span class="detail-value">{{ item.value || '—' }}</span>
+            </div>
+          </div>
+        </section>
       </template>
       <template #footer>
         <el-button @click="detailVisible = false">关闭</el-button>
@@ -246,7 +266,7 @@
     </el-drawer>
 
     <!-- 导入维修原表 -->
-    <el-dialog v-model="importVisible" title="导入维修原表" width="740px" @closed="resetImport">
+    <el-dialog v-model="importVisible" title="导入维修原表" width="920px" @closed="resetImport">
       <el-form label-width="84px">
         <el-form-item label="所属门店">
           <el-select v-model="importForm.storeId" placeholder="请选择门店" style="width: 100%">
@@ -283,7 +303,7 @@
             class="source-switch"
             @change="onSourceChange"
           >
-            <el-option v-for="t in IMPORT_TEMPLATES" :key="t" :label="t" :value="t" />
+            <el-option v-for="t in IMPORT_TEMPLATE_NAMES" :key="t" :label="t" :value="t" />
           </el-select>
           <strong v-else>{{ validated.detectedSource }}</strong>
           <span class="subtle">· 已匹配 {{ validated.matchedFields }} 个字段</span>
@@ -298,16 +318,22 @@
           <div><span>重复跳过</span><strong>{{ validated.dup }}</strong></div>
           <div><span>异常待核</span><strong class="num-wait">{{ validated.exceptions.length }}</strong></div>
         </div>
-        <el-table :data="validated.exceptions" size="small" border max-height="220">
-          <el-table-column prop="row" label="原行号" width="72" />
-          <el-table-column label="维修工单号" width="136" show-overflow-tooltip>
+        <el-table :data="validated.exceptions" size="small" border max-height="220" class="exception-table">
+          <el-table-column prop="row" label="行号" width="64" />
+          <el-table-column label="维修工单号" min-width="138" show-overflow-tooltip>
             <template #default="{ row }">{{ row.orderId || '—' }}</template>
           </el-table-column>
-          <el-table-column label="车牌号" width="104">
+          <el-table-column label="VIN" min-width="168" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.vin || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="车牌号" width="108">
             <template #default="{ row }">{{ row.plate || '—' }}</template>
           </el-table-column>
-          <el-table-column prop="field" label="字段" width="116" />
+          <el-table-column prop="field" label="字段" width="120" />
           <el-table-column prop="reason" label="异常说明" min-width="180" />
+          <el-table-column label="处理" min-width="180">
+            <template #default="{ row }">{{ exceptionHandleText(row, false) }}</template>
+          </el-table-column>
         </el-table>
       </div>
 
@@ -344,11 +370,13 @@
           <el-table-column prop="status" label="工单状态" width="84" />
           <el-table-column label="结算金额" align="right" width="102">
             <template #default="{ row }">
-              <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+              <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
               <span v-else>{{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="openedAt" label="开单时间" min-width="136" />
+          <el-table-column label="开单时间" min-width="136">
+            <template #default="{ row }">{{ row.openedAt || '—' }}</template>
+          </el-table-column>
         </el-table>
       </template>
       <template #footer>
@@ -357,22 +385,25 @@
     </el-drawer>
 
     <!-- 批次异常核对 -->
-    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="900px">
+    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="1120px">
       <p class="subtle exception-tip">
         可定位到工单的异常支持在线补填，补填后工单即时生效；无法定位工单的异常需在原表更正后重新导入。
-        重导时，已在线补填的字段优先保留，原表空值不覆盖。
+        改原表重导时，旧表空值是否覆盖已补填字段，仍待确认。
       </p>
-      <el-table :data="exceptionBatch?.exceptions ?? []" size="small" border empty-text="本批次无异常">
-        <el-table-column prop="row" label="原行号" width="72" />
-        <el-table-column label="维修工单号" width="136" show-overflow-tooltip>
+      <el-table :data="exceptionBatch?.exceptions ?? []" size="small" border empty-text="本批次无异常" class="exception-table">
+        <el-table-column prop="row" label="行号" width="64" />
+        <el-table-column label="维修工单号" min-width="138" show-overflow-tooltip>
           <template #default="{ row }">{{ row.orderId || '—' }}</template>
         </el-table-column>
-        <el-table-column label="车牌号" width="104">
+        <el-table-column label="VIN" min-width="168" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.vin || '—' }}</template>
+        </el-table-column>
+        <el-table-column label="车牌号" width="108">
           <template #default="{ row }">{{ row.plate || '—' }}</template>
         </el-table-column>
-        <el-table-column prop="field" label="字段" width="112" />
+        <el-table-column prop="field" label="字段" width="120" />
         <el-table-column prop="reason" label="异常说明" min-width="170" />
-        <el-table-column label="处理" min-width="280">
+        <el-table-column label="处理" min-width="250">
           <template #default="{ row }">
             <span v-if="row.resolved" class="subtle">已补填 · {{ row.resolvedAt }}</span>
             <div v-else-if="row.orderId && row.fieldKey" class="fill-cell">
@@ -391,7 +422,7 @@
                 保存
               </el-button>
             </div>
-            <span v-else class="subtle">无法定位工单，需改原表重导</span>
+            <span v-else class="subtle">{{ exceptionHandleText(row, true) }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -410,9 +441,12 @@ import { useAuthStore } from '@/stores/auth'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
 import {
-  IMPORT_TEMPLATES,
+  IMPORT_TEMPLATE_NAMES,
   REPAIR_BATCHES,
   REPAIR_ORDERS,
+  detectImportSource,
+  findImportTemplate,
+  sourceHasProcess,
   type FillFieldKey,
   type ImportException,
   type RepairBatch,
@@ -473,7 +507,12 @@ const filtered = computed(() =>
   scopedOrders.value.filter((o) => {
     if (range.value && range.value.length === 2) {
       const day = o[timeType.value]?.slice(0, 10)
-      if (!day || day < range.value[0] || day > range.value[1]) return false
+      if (timeType.value === 'openedAt') {
+        // 开单时间缺失的待核工单仍保留，避免按日期筛选后从列表消失
+        if (day && (day < range.value[0] || day > range.value[1])) return false
+      } else if (!day || day < range.value[0] || day > range.value[1]) {
+        return false
+      }
     }
     if (storeId.value && o.storeId !== storeId.value) return false
     if (status.value && o.status !== status.value) return false
@@ -483,7 +522,7 @@ const filtered = computed(() =>
     if (advisor.value && o.advisor !== advisor.value) return false
     if (pendingOnly.value && !o.pending) return false
     if (keyword.value) {
-      const text = [o.id, o.plate, o.vin ?? '', o.ownerName].join(' ').toUpperCase()
+      const text = [o.id, o.plate, o.vin ?? '', o.ownerName, o.ownerPhone, o.driverName, o.driverPhone].join(' ').toUpperCase()
       if (!text.includes(keyword.value.toUpperCase())) return false
     }
     return true
@@ -581,7 +620,8 @@ function openDetail(row: RepairOrder) {
 const DASH = '—'
 const yn = (v: boolean | null) => (v === null ? DASH : v ? '是' : '否')
 const money = (v: number | null) => (v === null ? DASH : auth.formatAmount(v))
-const orDash = (v: string | null) => v ?? DASH
+const orDash = (v: string | null) => v || DASH
+const orderMoney = (o: RepairOrder, v: number | null) => (hasMixedSettleObjects(o) ? '分工序结算' : money(v))
 
 const groups = computed(() => {
   const o = current.value
@@ -593,7 +633,7 @@ const groups = computed(() => {
         ['所属门店', storeName(o.storeId)],
         ['来源系统', o.sourceSystem],
         ['维修工单号', o.id],
-        ['开单时间', o.openedAt],
+        ['开单时间', o.openedAt || DASH],
         ['服务顾问', o.advisor],
         ['工单状态', o.status]
       ] as [string, string][]
@@ -647,11 +687,13 @@ const groups = computed(() => {
       fields: [
         ['结算单号', orDash(o.settleNo)],
         ['结算对象', o.settleObject],
-        ['维修金额', money(o.repairAmount)],
-        ['结算金额', money(o.settleAmount)],
+        ['维修金额', orderMoney(o, o.repairAmount)],
+        ['结算金额', orderMoney(o, o.settleAmount)],
         ['应收金额', money(o.receivable)],
-        ['收款金额', money(o.received)],
-        ['实收维修总费用', money(o.actualTotal)]
+        ['收款金额', orderMoney(o, o.received)],
+        ...(o.actualTotal !== null || o.sourceSystem.includes('福特')
+          ? ([['实收维修总费用', money(o.actualTotal)]] as [string, string][])
+          : [])
       ] as [string, string][]
     }
   ]
@@ -697,24 +739,14 @@ function resetImport() {
   sourceManual.value = false
 }
 
-const SOURCE_FIELD_COUNTS: Record<string, number> = {
-  '别克 DMS 2.0 维修结算明细': 28,
-  '腾势/方程豹 维修业务查询导出': 31,
-  '大众售后维修明细': 26,
-  '全能修开单导出': 24
-}
-
-function detectSource(storeId: string) {
+function detectSource(storeId: string, fileName: string) {
   const store = STORES.find((s) => s.id === storeId)
-  if (store?.isFullService) return '全能修开单导出'
-  if (store?.name.includes('腾势')) return '腾势/方程豹 维修业务查询导出'
-  if (store?.name.includes('大众')) return '大众售后维修明细'
-  return '别克 DMS 2.0 维修结算明细'
+  return detectImportSource(store?.name ?? '', fileName, !!store?.isFullService).name
 }
 
 function onSourceChange(source: string) {
   if (!validated.value) return
-  validated.value.matchedFields = SOURCE_FIELD_COUNTS[source] ?? 25
+  validated.value.matchedFields = findImportTemplate(source)?.matchedFields ?? 25
   sourceManual.value = true
   switchingSource.value = false
 }
@@ -731,16 +763,20 @@ function onFileRemove() {
 
 function runValidate() {
   if (!canValidate.value) return
-  const detectedSource = detectSource(importForm.storeId)
+  if (/估价|结算单明细/.test(importForm.file)) {
+    ElMessage.warning('当前文件不是维修工单原表，估价单或结算单明细需单独处理，不能按维修工单入库')
+    return
+  }
+  const detectedSource = detectSource(importForm.storeId, importForm.file)
   const exceptions: ImportException[] = [
-    { row: 12, orderId: 'ARO26122305', plate: '鲁B·68E12', field: 'VIN 车架号', reason: '缺失，保留工单待核' },
-    { row: 27, orderId: 'ARO26122311', plate: '鲁B·91A04', field: '所属门店', reason: '服务店码未匹配，暂存待核' },
-    { row: 58, orderId: 'ARO26122319', plate: '鲁B·32M77', field: '车主联系电话', reason: '原表为空，不用送修人电话代填' },
-    { row: 93, orderId: 'ARO26122328', plate: '鲁B·45C19', field: '开单时间', reason: '日期格式无法识别，留空待核' }
+    { row: 12, orderId: 'ARO26122305', vin: null, plate: '鲁B·68E12', field: 'VIN 车架号', reason: '缺失，保留工单待核', fieldKey: 'vin' },
+    { row: 27, orderId: null, vin: 'LSGUA84L0NE612340', plate: '鲁B·91A04', field: '所属门店', reason: '服务店码未匹配，暂存待核' },
+    { row: 58, orderId: 'ARO26122319', vin: 'LSVNV4A41N2094451', plate: '鲁B·32M77', field: '车主联系电话', reason: '原表为空，不用送修人电话代填', fieldKey: 'ownerPhone' },
+    { row: 93, orderId: 'ARO26122328', vin: 'LFV3A28K9N3188204', plate: '鲁B·45C19', field: '开单时间', reason: '日期格式无法识别，留空待核', fieldKey: 'openedAt' }
   ]
   validated.value = {
     detectedSource,
-    matchedFields: SOURCE_FIELD_COUNTS[detectedSource] ?? 28,
+    matchedFields: findImportTemplate(detectedSource)?.matchedFields ?? 28,
     total: 128,
     added: 96,
     updated: 19,
@@ -754,7 +790,9 @@ function runValidate() {
 function confirmImport() {
   if (!validated.value) return
   const v = validated.value
-  const batchId = `PB-20261223-0${batches.value.length + 1}`
+  const seq = String(batches.value.length + 1).padStart(2, '0')
+  const batchId = `PB-20261223-${seq}`
+  const templateInfo = findImportTemplate(v.detectedSource)
   batches.value.unshift({
     id: batchId,
     template: v.detectedSource,
@@ -765,38 +803,90 @@ function confirmImport() {
     updated: v.updated,
     dup: v.dup,
     pending: v.exceptions.length,
+    merged: templateInfo?.hasProcess ? 4 : undefined,
     time: '2026-12-23 09:40',
-    exceptions: v.exceptions
+    exceptions: v.exceptions.map((e) => ({ ...e }))
   })
 
-  // 演示：入库后补入两张新工单，便于查看列表变化
-  const template = orders.value.find((o) => o.storeId === importForm.storeId) ?? orders.value[0]
-  if (template) {
-    const added = [1, 2].map(
-      (n): RepairOrder => ({
-        ...template,
-        id: `ARO2612230${n}`,
-        storeId: importForm.storeId,
-        batchId,
-        openedAt: '2026-12-23 09:38',
-        status: '在修',
-        pending: null,
-        settledAt: null,
-        deliveredAt: null,
-        completed: null,
-        completedAt: null,
-        paidOff: null,
-        delivered: null,
-        settleNo: null,
-        settleAmount: null,
-        receivable: null,
-        received: null,
-        actualTotal: null,
-        processes: template.processes.map((p) => ({ ...p, status: '已派工', completed: false }))
-      })
-    )
-    orders.value.unshift(...added)
-  }
+  const sourceSystem = templateInfo?.sourceSystem ?? '别克 DMS 2.0'
+  const keepProcess = sourceHasProcess(sourceSystem)
+  const existingIds = new Set(orders.value.map((o) => `${o.storeId}|${o.id}`))
+
+  const makeOrder = (id: string, extra: Partial<RepairOrder>): RepairOrder => ({
+    id,
+    storeId: importForm.storeId,
+    sourceSystem,
+    openedAt: '2026-12-23 09:38',
+    advisor: '值班顾问',
+    status: keepProcess ? '已开单' : '在修',
+    batchId,
+    pending: null,
+    vin: null,
+    plate: '',
+    // 车辆品牌按原表取值；演示导入不拿门店代理品牌代填
+    brand: '',
+    model: '',
+    mileage: null,
+    ownerName: '',
+    ownerPhone: '',
+    driverName: '',
+    driverPhone: '',
+    repairType: '维修',
+    repairSubType: '',
+    itemSummary: '',
+    processes: keepProcess
+      ? [
+          {
+            no: `${id}01`,
+            item: '待核工序',
+            repairType: '一般维修',
+            settleObject: '自费维修',
+            status: '已开单',
+            completed: false
+          }
+        ]
+      : [],
+    completed: null,
+    completedAt: null,
+    settledAt: null,
+    paidOff: null,
+    delivered: null,
+    deliveredAt: null,
+    settleNo: null,
+    settleObject: '自费维修',
+    repairAmount: null,
+    settleAmount: null,
+    receivable: null,
+    received: null,
+    actualTotal: null,
+    extraFields: [],
+    ...extra
+  })
+
+  const incoming: RepairOrder[] = [
+    makeOrder(`IMP${seq}01`, { vin: 'LSGTSTA0000000001', plate: '鲁B·A1001' }),
+    makeOrder(`IMP${seq}02`, { vin: 'LSGTSTA0000000002', plate: '鲁B·A1002' }),
+    makeOrder('ARO26122305', {
+      vin: null,
+      plate: '鲁B·68E12',
+      pending: 'VIN 缺失，无法关联车辆，保留工单待核'
+    }),
+    makeOrder('ARO26122319', {
+      vin: 'LSVNV4A41N2094451',
+      plate: '鲁B·32M77',
+      ownerName: '待核车主',
+      ownerPhone: '',
+      pending: '原表车主联系电话缺失，未以送修人电话代填'
+    }),
+    makeOrder('ARO26122328', {
+      vin: 'LFV3A28K9N3188204',
+      plate: '鲁B·45C19',
+      openedAt: '',
+      pending: '开单时间格式无法识别，留空待核'
+    })
+  ]
+
+  orders.value.unshift(...incoming.filter((o) => !existingIds.has(`${o.storeId}|${o.id}`)))
 
   importVisible.value = false
   tab.value = 'batches'
@@ -823,7 +913,7 @@ function openExceptions(row: RepairBatch) {
   exceptionVisible.value = true
 }
 
-/* 在线补填：仅开放可定位到工单的字段，补填后工单即时生效，原表重导时不被空值覆盖 */
+/* 在线补填：仅开放可定位到工单的字段；补填后工单即时生效。旧表空值是否覆盖补填结果仍待确认 */
 const FILL_RULES: Record<FillFieldKey, { label: string; hint: string; test: (v: string) => boolean }> = {
   vin: { label: 'VIN', hint: '17 位 VIN 车架号', test: (v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(v) },
   ownerPhone: { label: '车主联系电话', hint: '11 位手机号', test: (v) => /^1\d{10}$/.test(v) },
@@ -833,6 +923,15 @@ const fillDrafts = reactive<Record<string, string>>({})
 
 function fillHint(exc: ImportException) {
   return exc.fieldKey ? FILL_RULES[exc.fieldKey].hint : ''
+}
+
+function exceptionHandleText(exc: ImportException, afterImport: boolean) {
+  if (exc.resolved) return `已补填 · ${exc.resolvedAt ?? ''}`
+  if (!exc.orderId) return '无法定位工单，需改原表重导'
+  if (exc.fieldKey) {
+    return afterImport ? '可在线补填，也可改原表重导' : '入库后可在线补填，也可改原表重导'
+  }
+  return '已定位工单，该字段请改原表重导'
 }
 
 function exceptionKey(exc: ImportException) {
@@ -847,14 +946,18 @@ function fillException(exc: ImportException) {
     ElMessage.warning(`${rule.label}格式不正确，请按「${rule.hint}」填写`)
     return
   }
-  const order = orders.value.find((o) => o.id === exc.orderId)
+  const order = orders.value.find(
+    (o) => o.id === exc.orderId && o.storeId === exceptionBatch.value?.storeId
+  )
   if (!order) {
     ElMessage.warning('未找到对应工单，请改原表重导')
     return
   }
 
-  if (exc.fieldKey === 'vin') order.vin = value.toUpperCase()
-  else if (exc.fieldKey === 'ownerPhone') order.ownerPhone = value
+  if (exc.fieldKey === 'vin') {
+    order.vin = value.toUpperCase()
+    exc.vin = order.vin
+  } else if (exc.fieldKey === 'ownerPhone') order.ownerPhone = value
   else order.openedAt = value
 
   exc.resolved = true
@@ -892,16 +995,45 @@ function fillException(exc: ImportException) {
   background: #fcfdff;
 }
 
-.toolbar .time-type {
-  width: 116px;
+.order-filters {
+  gap: 8px;
 }
 
-.toolbar .range {
-  width: 262px;
+.filter-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.toolbar .store-select {
-  width: 170px;
+.filter-time .time-type {
+  width: 112px;
+}
+
+.filter-time :deep(.range) {
+  flex: 0 0 268px;
+  width: 268px;
+  max-width: 268px;
+}
+
+.order-filters .query {
+  flex: 0 0 280px;
+  width: 280px;
+  max-width: 280px;
+}
+
+.order-filters .store-select {
+  width: 168px;
+}
+
+.order-filters :deep(.el-select__wrapper),
+.order-filters :deep(.el-input__wrapper),
+.order-filters :deep(.el-range-editor) {
+  min-height: 32px;
+  height: 32px;
+}
+
+.toolbar.more :deep(.el-select) {
+  width: 150px;
 }
 
 .proc-count {
@@ -995,6 +1127,20 @@ function fillException(exc: ImportException) {
 
   .stat-tiles {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filter-time,
+  .filter-time .time-type,
+  .filter-time :deep(.range),
+  .order-filters .query,
+  .order-filters .store-select {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .filter-time {
+    flex-wrap: wrap;
   }
 }
 
@@ -1096,5 +1242,9 @@ function fillException(exc: ImportException) {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.exception-table :deep(.el-table__cell .cell) {
+  white-space: nowrap;
 }
 </style>
