@@ -102,7 +102,7 @@
         <el-tab-pane label="导入批次" name="batches">
           <el-table :data="scopedBatches" empty-text="暂无导入批次">
             <el-table-column prop="id" label="批次号" min-width="150" />
-            <el-table-column prop="template" label="来源模板" min-width="180" show-overflow-tooltip />
+            <el-table-column prop="template" label="识别来源" min-width="180" show-overflow-tooltip />
             <el-table-column label="所属门店" min-width="150" show-overflow-tooltip>
               <template #default="{ row }">{{ storeName(row.storeId) }}</template>
             </el-table-column>
@@ -172,15 +172,10 @@
 
     <!-- 导入维修原表 -->
     <el-dialog v-model="importVisible" title="导入维修原表" width="640px" @closed="resetImport">
-      <el-form label-width="96px">
+      <el-form label-width="84px">
         <el-form-item label="所属门店">
           <el-select v-model="importForm.storeId" placeholder="请选择门店" style="width: 100%">
             <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="来源模板">
-          <el-select v-model="importForm.template" placeholder="请选择来源模板" style="width: 100%">
-            <el-option v-for="t in IMPORT_TEMPLATES" :key="t" :label="t" :value="t" />
           </el-select>
         </el-form-item>
         <el-form-item label="原表文件">
@@ -197,13 +192,18 @@
             <el-icon class="upload-icon"><UploadFilled /></el-icon>
             <div class="upload-text">将原表拖到此处，或 <em>点击选择文件</em></div>
             <template #tip>
-              <div class="upload-tip">支持 .xlsx / .xls / .csv，单次导入 1 个文件</div>
+              <div class="upload-tip">支持 .xlsx / .xls / .csv，上传后自动识别表头并匹配字段</div>
             </template>
           </el-upload>
         </el-form-item>
       </el-form>
 
       <div v-if="validated" class="validate-box">
+        <div class="matched-bar">
+          <span class="subtle">自动识别来源</span>
+          <strong>{{ validated.detectedSource }}</strong>
+          <span class="subtle">· 已匹配 {{ validated.matchedFields }} 个字段</span>
+        </div>
         <div class="stat-tiles">
           <div><span>总行数</span><strong>{{ validated.total }}</strong></div>
           <div><span>可入库</span><strong class="ok">{{ validated.ok }}</strong></div>
@@ -247,7 +247,6 @@ import { useAuthStore } from '@/stores/auth'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
 import {
-  IMPORT_TEMPLATES,
   REPAIR_BATCHES,
   REPAIR_ORDERS,
   type ImportException,
@@ -417,13 +416,20 @@ const groups = computed(() => {
 
 /* ---------- 导入 ---------- */
 const importVisible = ref(false)
-const importForm = reactive({ storeId: '', template: '', file: '' })
+const importForm = reactive({ storeId: '', file: '' })
 const fileList = ref<UploadFiles>([])
-const validated = ref<{ total: number; ok: number; dup: number; exceptions: ImportException[] } | null>(null)
-const canValidate = computed(() => !!(importForm.storeId && importForm.template && importForm.file))
+const validated = ref<{
+  detectedSource: string
+  matchedFields: number
+  total: number
+  ok: number
+  dup: number
+  exceptions: ImportException[]
+} | null>(null)
+const canValidate = computed(() => !!(importForm.storeId && importForm.file))
 
 watch(
-  () => [importForm.storeId, importForm.template, importForm.file],
+  () => [importForm.storeId, importForm.file],
   () => (validated.value = null)
 )
 
@@ -434,10 +440,16 @@ function openImport() {
 
 function resetImport() {
   importForm.storeId = ''
-  importForm.template = ''
   importForm.file = ''
   fileList.value = []
   validated.value = null
+}
+
+function detectSource(storeId: string) {
+  const store = STORES.find((s) => s.id === storeId)
+  if (store?.isFullService) return '全能修开单导出'
+  if (store?.name.includes('大众')) return '大众售后维修明细'
+  return '别克 DMS 2.0 维修结算明细'
 }
 
 function onFileChange(file: UploadFile, files: UploadFiles) {
@@ -458,7 +470,14 @@ function runValidate() {
     { row: 58, field: '车主联系电话', reason: '原表为空，不用送修人电话代填' },
     { row: 93, field: '开单时间', reason: '日期格式无法识别，留空待核' }
   ]
-  validated.value = { total: 128, ok: 124, dup: 0, exceptions }
+  validated.value = {
+    detectedSource: detectSource(importForm.storeId),
+    matchedFields: 28,
+    total: 128,
+    ok: 124,
+    dup: 0,
+    exceptions
+  }
 }
 
 function confirmImport() {
@@ -467,7 +486,7 @@ function confirmImport() {
   const batchId = `PB-20261223-0${batches.value.length + 1}`
   batches.value.unshift({
     id: batchId,
-    template: importForm.template,
+    template: v.detectedSource,
     storeId: importForm.storeId,
     file: importForm.file,
     total: v.total,
@@ -626,6 +645,14 @@ function openExceptions(row: RepairBatch) {
   margin-top: 6px;
   border-top: 1px solid var(--cd-border-subtle);
   padding-top: 14px;
+}
+
+.matched-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
 }
 
 .stat-tiles {
