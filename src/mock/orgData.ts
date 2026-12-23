@@ -203,9 +203,9 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/dashboard/warfare', title: '招揽与续保', moduleName: '经营看板', phase: 'P0', icon: 'DataAnalysis', terminals: ['feishu'] },
   { path: '/dashboard/service', title: '回访与客诉', moduleName: '经营看板', phase: 'P0', icon: 'Service', terminals: ['feishu'] },
   { path: '/dashboard/accident', title: '事故与送修', moduleName: '经营看板', phase: 'P0', icon: 'Van', terminals: ['feishu'], pendingConfirm: true },
-  { path: '/target', title: '目标维护', moduleName: '经营看板', phase: 'P0', icon: 'Aim', terminals: ['wecom'] },
   { path: '/ai-chat', title: '经营分析问答', moduleName: 'AI 应用', phase: 'P1', icon: 'MagicStick', terminals: ['feishu'] },
   { path: '/ai-call', title: '通话录音解析', moduleName: 'AI 应用', phase: 'P1', icon: 'Microphone', terminals: ['wecom'] },
+  { path: '/target', title: '目标维护', moduleName: '系统管理', phase: 'P0', icon: 'Aim', terminals: ['wecom'] },
   { path: '/accounts', title: '账号管理', moduleName: '系统管理', phase: 'P0', icon: 'Setting', terminals: ['wecom', 'feishu'] }
 ]
 

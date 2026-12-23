@@ -330,7 +330,7 @@ nav a:hover {
   color: #ffffff;
 }
 
-nav a.router-link-active {
+nav a.router-link-exact-active {
   color: #ffffff;
   background: #215ed4;
   font-weight: 600;
