@@ -159,7 +159,8 @@ function enter(code: string, number?: string) {
 function login() {
   if (!/^1\d{10}$/.test(phone.value)) return ElMessage.warning('请输入正确的 11 位手机号')
   if (!password.value) return ElMessage.warning('请输入密码')
-  enter('STORE_MANAGER', phone.value)
+  // 设计阶段默认以超级管理员身份进入，便于检查全部业务页面
+  enter('SYS_ADMIN', phone.value)
 }
 </script>
 

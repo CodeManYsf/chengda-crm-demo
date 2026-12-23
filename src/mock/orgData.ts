@@ -117,14 +117,28 @@ export const ROLES: RoleDefinition[] = [
     terminal: 'wecom',
     scopeType: 'ALL',
     scopeLabel: '全集团系统账号与组织管理',
-    description: '企微端：基础账号管理、14 固定角色分配（兼岗合并生效）、停用轻量交接、重置密码',
+    description: '企微端：设计评审默认身份，可查看全部企微端业务页面，并负责账号、角色与停用交接管理',
     canViewOverview: true,
-    canImport: false,
+    canImport: true,
     canManageAccount: true,
-    canEditTarget: false,
+    canEditTarget: true,
     masking: { phone: 'masked', amount: 'masked', complaint: 'summary' },
     defaultOrg: { displayName: '成达汽车集团总部' },
-    allowedMenus: ['/accounts', '/dashboard/overview']
+    allowedMenus: [
+      '/workbench',
+      '/dashboard/overview',
+      '/repair',
+      '/repair/sa-order',
+      '/customer',
+      '/solicitation',
+      '/renewal',
+      '/accident',
+      '/callback',
+      '/complaint',
+      '/target',
+      '/ai-call',
+      '/accounts'
+    ]
   },
   {
     code: 'GROUP_EXEC',
