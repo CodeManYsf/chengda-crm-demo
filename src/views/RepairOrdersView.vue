@@ -67,26 +67,30 @@
           </div>
 
           <el-table :data="pagedOrders" row-key="id" empty-text="当前条件下没有维修工单">
-            <el-table-column label="维修工单号" min-width="132">
+            <el-table-column label="维修工单号" min-width="188" show-overflow-tooltip>
               <template #default="{ row }">
                 <button class="text-action" @click="openDetail(row)">{{ row.id }}</button>
               </template>
             </el-table-column>
-            <el-table-column label="所属门店" min-width="150" show-overflow-tooltip>
+            <el-table-column label="所属门店" min-width="148" show-overflow-tooltip>
               <template #default="{ row }">{{ storeName(row.storeId) }}</template>
             </el-table-column>
-            <el-table-column prop="plate" label="车牌号" min-width="96" />
-            <el-table-column v-if="!narrow" label="品牌 / 车型" min-width="168" show-overflow-tooltip>
+            <el-table-column prop="plate" label="车牌号" min-width="98" />
+            <el-table-column v-if="!narrow" label="品牌 / 车型" min-width="164" show-overflow-tooltip>
               <template #default="{ row }">{{ row.brand }} · {{ row.model }}</template>
             </el-table-column>
-            <el-table-column label="维修类型" min-width="110">
-              <template #default="{ row }">{{ row.repairType }}<span v-if="row.repairSubType" class="subtle"> · {{ row.repairSubType }}</span></template>
-            </el-table-column>
-            <el-table-column v-if="!mobile" prop="advisor" label="服务顾问" min-width="92" />
-            <el-table-column prop="status" label="工单状态" min-width="96" />
-            <el-table-column label="结算金额" align="right" min-width="110">
+            <el-table-column label="维修类型" min-width="124">
               <template #default="{ row }">
-                {{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}
+                <span>{{ row.repairType }}</span>
+                <span v-if="row.processes.length > 1" class="subtle proc-count">({{ row.processes.length }}工序)</span>
+              </template>
+            </el-table-column>
+            <el-table-column v-if="!mobile" prop="advisor" label="服务顾问" min-width="88" />
+            <el-table-column prop="status" label="工单状态" min-width="88" />
+            <el-table-column label="结算金额" align="right" min-width="112">
+              <template #default="{ row }">
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
+                <span v-else>{{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}</span>
               </template>
             </el-table-column>
             <el-table-column v-if="!narrow" prop="openedAt" label="开单时间" align="right" min-width="136" />
@@ -147,7 +151,7 @@
     </section>
 
     <!-- 工单详情：33 个维修字段按 6 组展示 -->
-    <el-drawer v-model="detailVisible" :title="current?.id" size="560px" @closed="current = null">
+    <el-drawer v-model="detailVisible" :title="current?.id" size="680px" @closed="current = null">
       <template v-if="current">
         <div class="drawer-sub">
           <strong>{{ current.status }}</strong>
@@ -170,11 +174,28 @@
           <div v-if="group.title === '维修内容'" class="process-block">
             <div class="process-title">工序明细（{{ current.processes.length }} 道）</div>
             <el-table :data="current.processes" size="small" border>
-              <el-table-column prop="no" label="工序号" width="84" />
-              <el-table-column prop="item" label="工序项目" min-width="150" />
-              <el-table-column prop="status" label="工序状态" width="96" />
-              <el-table-column label="竣工" width="70" align="center">
-                <template #default="{ row }">{{ row.completed ? '是' : '否' }}</template>
+              <el-table-column prop="no" label="工序号" min-width="136" show-overflow-tooltip />
+              <el-table-column label="工序类型 / 项目" min-width="126" show-overflow-tooltip>
+                <template #default="{ row }">{{ row.repairType || row.item }}</template>
+              </el-table-column>
+              <el-table-column label="结算对象" min-width="104">
+                <template #default="{ row }">{{ row.settleObject || current.settleObject || '—' }}</template>
+              </el-table-column>
+              <el-table-column prop="status" label="工序状态" width="84" />
+              <el-table-column label="结算单号" min-width="136" show-overflow-tooltip>
+                <template #default="{ row }">{{ row.settleNo || '—' }}</template>
+              </el-table-column>
+              <el-table-column label="维修金额" align="right" width="94">
+                <template #default="{ row }">{{ row.repairAmount != null ? auth.formatAmount(row.repairAmount) : '—' }}</template>
+              </el-table-column>
+              <el-table-column label="收款金额" align="right" width="94">
+                <template #default="{ row }">{{ row.received != null ? auth.formatAmount(row.received) : '—' }}</template>
+              </el-table-column>
+              <el-table-column label="工序结算时间" min-width="126">
+                <template #default="{ row }">{{ row.settledAt || '—' }}</template>
+              </el-table-column>
+              <el-table-column label="技师" width="76">
+                <template #default="{ row }">{{ row.technician || '—' }}</template>
               </el-table-column>
             </el-table>
           </div>
@@ -303,8 +324,15 @@ function storeName(id: string) {
 const uniq = (values: string[]) => [...new Set(values)].sort()
 const statusOptions = computed(() => uniq(scopedOrders.value.map((o) => o.status)))
 const brandOptions = computed(() => uniq(scopedOrders.value.map((o) => o.brand)))
-const repairTypeOptions = computed(() => uniq(scopedOrders.value.map((o) => o.repairType)))
+const repairTypeOptions = computed(() =>
+  uniq(scopedOrders.value.flatMap((o) => o.repairType.split('/').map((t) => t.trim()).filter(Boolean)))
+)
 const advisorOptions = computed(() => uniq(scopedOrders.value.map((o) => o.advisor)))
+
+function hasMixedSettleObjects(o: RepairOrder) {
+  const objs = new Set(o.processes.map((p) => p.settleObject).filter(Boolean))
+  return objs.size > 1
+}
 
 /* ---------- 查询与分页 ---------- */
 const timeType = ref<'openedAt' | 'settledAt' | 'deliveredAt'>('openedAt')
@@ -332,7 +360,7 @@ const filtered = computed(() =>
     if (storeId.value && o.storeId !== storeId.value) return false
     if (status.value && o.status !== status.value) return false
     if (brand.value && o.brand !== brand.value) return false
-    if (repairType.value && o.repairType !== repairType.value) return false
+    if (repairType.value && !o.repairType.split('/').map((t) => t.trim()).includes(repairType.value)) return false
     if (advisor.value && o.advisor !== advisor.value) return false
     if (pendingOnly.value && !o.pending) return false
     if (keyword.value) {
@@ -396,10 +424,10 @@ function exportCsv() {
         o.model,
         o.ownerName || '',
         o.ownerPhone ? auth.formatPhone(o.ownerPhone) : '',
-        o.repairSubType ? `${o.repairType}·${o.repairSubType}` : o.repairType,
+        o.repairType,
         o.advisor,
         o.status,
-        o.settleAmount === null ? '' : auth.formatAmount(o.settleAmount),
+        hasMixedSettleObjects(o) ? '分工序结算' : o.settleAmount === null ? '' : auth.formatAmount(o.settleAmount),
         o.openedAt,
         o.pending ?? ''
       ]
@@ -542,13 +570,15 @@ function resetImport() {
 
 const SOURCE_FIELD_COUNTS: Record<string, number> = {
   '别克 DMS 2.0 维修结算明细': 28,
-  '全能修开单导出': 24,
-  '大众售后维修明细': 26
+  '腾势/方程豹 维修业务查询导出': 31,
+  '大众售后维修明细': 26,
+  '全能修开单导出': 24
 }
 
 function detectSource(storeId: string) {
   const store = STORES.find((s) => s.id === storeId)
   if (store?.isFullService) return '全能修开单导出'
+  if (store?.name.includes('腾势')) return '腾势/方程豹 维修业务查询导出'
   if (store?.name.includes('大众')) return '大众售后维修明细'
   return '别克 DMS 2.0 维修结算明细'
 }
@@ -684,6 +714,11 @@ function openExceptions(row: RepairBatch) {
 
 .toolbar .store-select {
   width: 170px;
+}
+
+.proc-count {
+  margin-left: 4px;
+  font-size: 12px;
 }
 
 .num-wait {

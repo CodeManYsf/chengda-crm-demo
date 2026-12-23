@@ -16,6 +16,7 @@ export const BRANDS = [
   { id: 'brand-toyota', name: '一汽丰田' },
   { id: 'brand-byd', name: '比亚迪' },
   { id: 'brand-geely', name: '吉利' },
+  { id: 'brand-denza', name: '腾势' },
   { id: 'brand-qnx', name: '全能修' }
 ]
 
@@ -31,7 +32,8 @@ export const STORES: StoreNode[] = [
   { id: 's-9', name: '成达比亚迪经开店', brandId: 'brand-byd', brandName: '比亚迪', parkId: 'park-3', parkName: '经开区汽车园区', isFullService: false, monthlyOutput: 158.4, monthlyTarget: 160, intakeCount: 830, solicitationRate: 33.4, renewalRate: 53.9, openComplaints: 1, accidentEnabled: false },
   { id: 's-10', name: '成达吉利城西店', brandId: 'brand-geely', brandName: '吉利', parkId: 'park-2', parkName: '城西汽车园区', isFullService: false, monthlyOutput: 108.5, monthlyTarget: 120, intakeCount: 590, solicitationRate: 27.6, renewalRate: 48.2, openComplaints: 2, accidentEnabled: false },
   { id: 's-11', name: '成达全能修城东店', brandId: 'brand-qnx', brandName: '全能修', parkId: 'park-1', parkName: '城东汽车园区', isFullService: true, monthlyOutput: 84.6, monthlyTarget: 85, intakeCount: 510, solicitationRate: 30.8, renewalRate: 44.0, openComplaints: 0, accidentEnabled: true },
-  { id: 's-12', name: '成达全能修高新店', brandId: 'brand-qnx', brandName: '全能修', parkId: 'park-4', parkName: '高新汽车园区', isFullService: true, monthlyOutput: 76.2, monthlyTarget: 80, intakeCount: 445, solicitationRate: 29.1, renewalRate: 42.5, openComplaints: 1, accidentEnabled: false }
+  { id: 's-12', name: '成达全能修高新店', brandId: 'brand-qnx', brandName: '全能修', parkId: 'park-4', parkName: '高新汽车园区', isFullService: true, monthlyOutput: 76.2, monthlyTarget: 80, intakeCount: 445, solicitationRate: 29.1, renewalRate: 42.5, openComplaints: 1, accidentEnabled: false },
+  { id: 's-13', name: '成达腾势中心', brandId: 'brand-denza', brandName: '腾势', parkId: 'park-4', parkName: '高新汽车园区', isFullService: false, monthlyOutput: 174.5, monthlyTarget: 170, intakeCount: 681, solicitationRate: 35.6, renewalRate: 59.1, openComplaints: 1, accidentEnabled: true }
 ]
 
 /** 权限管理设计 V0.1：14 固定角色（演示端聚焦核心代表角色 + 完整清单可切） */

@@ -393,9 +393,7 @@
               <template #default="{ row }">{{ storeName(row.storeId) }}</template>
             </el-table-column>
             <el-table-column prop="sourceSystem" label="来源系统" min-width="116" />
-            <el-table-column label="维修类型" min-width="110">
-              <template #default="{ row }">{{ row.repairType }}<span v-if="row.repairSubType" class="subtle"> · {{ row.repairSubType }}</span></template>
-            </el-table-column>
+            <el-table-column prop="repairType" label="维修类型" min-width="96" />
             <el-table-column label="送修人" min-width="150">
               <template #default="{ row }">
                 {{ row.driverName || '—' }}
