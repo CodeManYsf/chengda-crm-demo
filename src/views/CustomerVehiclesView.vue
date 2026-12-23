@@ -59,9 +59,9 @@
               <el-table-column v-if="!mobile" label="车主电话" min-width="124">
                 <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '—' }}</template>
               </el-table-column>
-              <el-table-column label="人车关系" width="102">
+              <el-table-column label="人车关系" width="96">
                 <template #default="{ row }">
-                  <span class="status" :class="row.relationStatus === '已核实' ? 'good' : 'danger'">
+                  <span :class="{ 'danger-text': row.relationStatus === '待核' }">
                     {{ row.relationStatus }}
                   </span>
                 </template>
@@ -94,7 +94,7 @@
               <el-table-column label="VIN 车架号" min-width="170">
                 <template #default="{ row }">
                   <span v-if="row.vin" class="mono">{{ row.vin }}</span>
-                  <span v-else class="status danger">缺失</span>
+                  <span v-else class="danger-text">缺失</span>
                 </template>
               </el-table-column>
               <el-table-column prop="pendingReason" label="待核原因" min-width="260" show-overflow-tooltip />
@@ -770,6 +770,10 @@ const watermarkStyle = computed(() => {
 
 .action-gap {
   margin-left: 12px;
+}
+
+.danger-text {
+  color: var(--el-color-danger);
 }
 
 /* ---------- 详情 / 表单全宽视图 ---------- */
