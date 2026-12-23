@@ -61,9 +61,11 @@ export interface RepairBatch {
   storeId: string
   file: string
   total: number
-  ok: number
-  dup: number
-  pending: number
+  added: number // 新增入库
+  updated: number // 更新入库（状态或金额明确前进）
+  dup: number // 完全一致，重复跳过
+  pending: number // 异常待核（冲突或缺失）
+  merged?: number // 腾势/方程豹工序行合并为工单的行数
   time: string
   exceptions: ImportException[]
 }
@@ -235,7 +237,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
 export const REPAIR_BATCHES: RepairBatch[] = [
   {
     id: 'PB-20261222-01', template: '别克 DMS 2.0 维修结算明细', storeId: 's-1', file: '12月维修结算明细_别克.xlsx',
-    total: 186, ok: 179, dup: 4, pending: 3, time: '2026-12-22 14:20',
+    total: 186, added: 152, updated: 27, dup: 4, pending: 3, time: '2026-12-22 14:20',
     exceptions: [
       { row: 8, field: 'VIN 车架号', reason: '缺失，关联车辆待核' },
       { row: 16, field: '所属门店', reason: '服务店码未匹配，暂存待核' },
@@ -244,15 +246,15 @@ export const REPAIR_BATCHES: RepairBatch[] = [
   },
   {
     id: 'PB-20261219-02', template: '全能修开单导出', storeId: 's-11', file: '全能修12月开单明细.xlsx',
-    total: 64, ok: 62, dup: 2, pending: 0, time: '2026-12-19 10:05', exceptions: []
+    total: 64, added: 50, updated: 12, dup: 2, pending: 0, time: '2026-12-19 10:05', exceptions: []
   },
   {
     id: 'PB-20261217-04', template: '腾势/方程豹 维修业务查询导出', storeId: 's-13', file: '腾势维修业务查询导出_1217.xlsx',
-    total: 693, ok: 681, dup: 0, pending: 0, time: '2026-12-17 10:20', exceptions: []
+    total: 693, added: 681, updated: 0, dup: 0, pending: 0, merged: 12, time: '2026-12-17 10:20', exceptions: []
   },
   {
     id: 'PB-20261215-03', template: '别克 DMS 2.0 维修结算明细', storeId: 's-2', file: '经开店12月维修明细.xlsx',
-    total: 92, ok: 90, dup: 1, pending: 1, time: '2026-12-15 17:30',
+    total: 92, added: 80, updated: 10, dup: 1, pending: 1, time: '2026-12-15 17:30',
     exceptions: [{ row: 44, field: '开单时间', reason: '日期格式无法识别，留空待核' }]
   }
 ]

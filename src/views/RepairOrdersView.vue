@@ -157,7 +157,8 @@
             </el-table-column>
             <el-table-column prop="file" label="文件名称" min-width="170" show-overflow-tooltip />
             <el-table-column prop="total" label="总行数" align="right" width="86" />
-            <el-table-column prop="ok" label="可入库" align="right" width="86" />
+            <el-table-column prop="added" label="新增" align="right" width="78" />
+            <el-table-column prop="updated" label="更新" align="right" width="78" />
             <el-table-column prop="dup" label="重复跳过" align="right" width="92" />
             <el-table-column label="异常待核" align="right" width="96">
               <template #default="{ row }">
@@ -292,7 +293,8 @@
         </div>
         <div class="stat-tiles">
           <div><span>总行数</span><strong>{{ validated.total }}</strong></div>
-          <div><span>可入库</span><strong class="ok">{{ validated.ok }}</strong></div>
+          <div><span>新增入库</span><strong class="ok">{{ validated.added }}</strong></div>
+          <div><span>更新入库</span><strong class="ok">{{ validated.updated }}</strong></div>
           <div><span>重复跳过</span><strong>{{ validated.dup }}</strong></div>
           <div><span>异常待核</span><strong class="num-wait">{{ validated.exceptions.length }}</strong></div>
         </div>
@@ -319,9 +321,11 @@
         </div>
         <div class="stat-tiles">
           <div><span>总行数</span><strong>{{ activeBatch.total }}</strong></div>
-          <div><span>可入库</span><strong class="ok">{{ activeBatch.ok }}</strong></div>
+          <div><span>新增入库</span><strong class="ok">{{ activeBatch.added }}</strong></div>
+          <div><span>更新入库</span><strong class="ok">{{ activeBatch.updated }}</strong></div>
           <div><span>重复跳过</span><strong>{{ activeBatch.dup }}</strong></div>
           <div><span>异常待核</span><strong class="num-wait">{{ activeBatch.pending }}</strong></div>
+          <div v-if="activeBatch.merged"><span>工序行合并</span><strong>{{ activeBatch.merged }}</strong></div>
         </div>
         <el-table :data="activeBatchOrders" size="small" border empty-text="该批次暂无示例工单记录">
           <el-table-column label="维修工单号" min-width="170" show-overflow-tooltip>
@@ -623,7 +627,8 @@ const validated = ref<{
   detectedSource: string
   matchedFields: number
   total: number
-  ok: number
+  added: number
+  updated: number
   dup: number
   exceptions: ImportException[]
 } | null>(null)
@@ -699,8 +704,9 @@ function runValidate() {
     detectedSource,
     matchedFields: SOURCE_FIELD_COUNTS[detectedSource] ?? 28,
     total: 128,
-    ok: 124,
-    dup: 0,
+    added: 96,
+    updated: 19,
+    dup: 9,
     exceptions
   }
   switchingSource.value = false
@@ -717,7 +723,8 @@ function confirmImport() {
     storeId: importForm.storeId,
     file: importForm.file,
     total: v.total,
-    ok: v.ok,
+    added: v.added,
+    updated: v.updated,
     dup: v.dup,
     pending: v.exceptions.length,
     time: '2026-12-23 09:40',
@@ -755,7 +762,7 @@ function confirmImport() {
 
   importVisible.value = false
   tab.value = 'batches'
-  ElMessage.success(`已导入 ${v.ok} 条工单，${v.exceptions.length} 条待核`)
+  ElMessage.success(`已导入 ${v.added + v.updated} 条工单（新增 ${v.added}，更新 ${v.updated}），${v.exceptions.length} 条待核`)
 }
 
 /* ---------- 批次工单与异常 ---------- */
@@ -901,6 +908,10 @@ function openExceptions(row: RepairBatch) {
   .detail-grid {
     grid-template-columns: 1fr;
   }
+
+  .stat-tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .process-block {
@@ -964,7 +975,7 @@ function openExceptions(row: RepairBatch) {
 
 .stat-tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   margin-bottom: 12px;
 }
