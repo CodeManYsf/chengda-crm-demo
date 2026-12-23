@@ -66,34 +66,65 @@
             <el-checkbox v-model="pendingOnly">仅看待核工单</el-checkbox>
           </div>
 
-          <el-table :data="pagedOrders" row-key="id" empty-text="当前条件下没有维修工单">
-            <el-table-column label="维修工单号" min-width="188" show-overflow-tooltip>
+          <el-table :data="pagedOrders" row-key="id" border empty-text="当前条件下没有维修工单">
+            <el-table-column type="index" label="序号" width="58" align="center" fixed="left" :index="rowIndex" />
+            <el-table-column label="维修工单号" width="192" fixed="left" show-overflow-tooltip>
               <template #default="{ row }">
-                <button class="text-action" @click="openDetail(row)">{{ row.id }}</button>
+                <button class="text-action mono" @click="openDetail(row)">{{ row.id }}</button>
               </template>
             </el-table-column>
+            <el-table-column prop="status" label="工单状态" width="88" />
             <el-table-column label="所属门店" min-width="148" show-overflow-tooltip>
               <template #default="{ row }">{{ storeName(row.storeId) }}</template>
             </el-table-column>
-            <el-table-column prop="plate" label="车牌号" min-width="98" />
-            <el-table-column v-if="!narrow" label="品牌 / 车型" min-width="164" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.brand }} · {{ row.model }}</template>
-            </el-table-column>
-            <el-table-column label="维修类型" min-width="124">
+            <el-table-column prop="sourceSystem" label="来源系统" width="118" show-overflow-tooltip />
+            <el-table-column prop="openedAt" label="开单时间" width="146" sortable />
+            <el-table-column label="维修类型" min-width="130" sortable :sort-by="'repairType'">
               <template #default="{ row }">
                 <span>{{ row.repairType }}</span>
                 <span v-if="row.processes.length > 1" class="subtle proc-count">({{ row.processes.length }}工序)</span>
               </template>
             </el-table-column>
-            <el-table-column v-if="!mobile" prop="advisor" label="服务顾问" min-width="88" />
-            <el-table-column prop="status" label="工单状态" min-width="88" />
-            <el-table-column label="结算金额" align="right" min-width="112">
+            <el-table-column prop="advisor" label="服务顾问" width="92" />
+            <el-table-column prop="plate" label="车牌号" width="104" />
+            <el-table-column label="VIN" width="174" show-overflow-tooltip>
               <template #default="{ row }">
-                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
+                <span class="mono">{{ row.vin || '—' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="品牌 / 车型" min-width="168" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.brand }} · {{ row.model }}</template>
+            </el-table-column>
+            <el-table-column label="维修金额" align="right" width="112" sortable :sort-by="'repairAmount'">
+              <template #default="{ row }">
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+                <span v-else>{{ row.repairAmount === null ? '—' : auth.formatAmount(row.repairAmount) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="结算金额" align="right" width="112" sortable :sort-by="'settleAmount'">
+              <template #default="{ row }">
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
                 <span v-else>{{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}</span>
               </template>
             </el-table-column>
-            <el-table-column v-if="!narrow" prop="openedAt" label="开单时间" align="right" min-width="136" />
+            <el-table-column label="收款金额" align="right" width="112" sortable :sort-by="'received'">
+              <template #default="{ row }">
+                <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+                <span v-else>{{ row.received === null ? '—' : auth.formatAmount(row.received) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="车主" width="88" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.ownerName || '—' }}</template>
+            </el-table-column>
+            <el-table-column label="送修人" width="88" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.driverName || '—' }}</template>
+            </el-table-column>
+            <el-table-column label="结算时间" width="146" sortable :sort-by="'settledAt'">
+              <template #default="{ row }">{{ row.settledAt || '—' }}</template>
+            </el-table-column>
+            <el-table-column label="交车时间" width="146" sortable :sort-by="'deliveredAt'">
+              <template #default="{ row }">{{ row.deliveredAt || '—' }}</template>
+            </el-table-column>
           </el-table>
           <div class="table-footer">
             <span class="subtle">共 {{ filtered.length }} 条</span>
@@ -306,7 +337,7 @@ import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
 const route = useRoute()
-const { narrow, mobile } = useViewport()
+const { mobile } = useViewport()
 
 const tab = ref(route.query.tab === 'batches' ? 'batches' : 'orders')
 const orders = ref<RepairOrder[]>([...REPAIR_ORDERS])
@@ -375,6 +406,10 @@ const pagedOrders = computed(() => {
   const start = (orderPage.value - 1) * orderPageSize.value
   return filtered.value.slice(start, start + orderPageSize.value)
 })
+
+function rowIndex(idx: number) {
+  return (orderPage.value - 1) * orderPageSize.value + idx + 1
+}
 
 const pagedBatches = computed(() => {
   const start = (batchPage.value - 1) * batchPageSize.value
@@ -719,6 +754,11 @@ function openExceptions(row: RepairBatch) {
 .proc-count {
   margin-left: 4px;
   font-size: 12px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
 }
 
 .num-wait {
