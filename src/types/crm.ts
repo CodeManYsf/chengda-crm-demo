@@ -13,6 +13,7 @@ export interface RoleDefinition {
   description: string
   canViewOverview: boolean
   canImport: boolean
+  canExport: boolean
   canManageAccount: boolean
   canEditTarget: boolean
   /** 权限管理设计 V0.1：敏感字段固定脱敏策略 */

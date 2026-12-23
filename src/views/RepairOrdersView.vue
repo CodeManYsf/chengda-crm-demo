@@ -300,7 +300,7 @@ const advisorOptions = computed(() => uniq(scopedOrders.value.map((o) => o.advis
 /* ---------- 查询 ---------- */
 const timeType = ref<'openedAt' | 'settledAt' | 'deliveredAt'>('openedAt')
 const range = ref<string[] | null>(['2026-12-01', '2026-12-22'])
-const keyword = ref('')
+const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const storeId = ref('')
 const status = ref('')
 const brand = ref('')
