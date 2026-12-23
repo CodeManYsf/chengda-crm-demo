@@ -1,15 +1,50 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { NAV_ITEMS, ROLES, STORES } from '@/mock/orgData'
 import type { RoleDefinition, StoreNode, TerminalType } from '@/types/crm'
 
+const STORAGE_KEY = 'chengda_crm_session_v1'
+
+interface SavedSession {
+  isLoggedIn: boolean
+  currentRoleCode: string
+  userName: string
+  userPhone: string
+  showP1Preview: boolean
+}
+
+function loadSession(): SavedSession | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as SavedSession) : null
+  } catch {
+    return null
+  }
+}
+
 export const useAuthStore = defineStore('auth', () => {
-  const isLoggedIn = ref<boolean>(false)
-  const currentRoleCode = ref<string>('STORE_MANAGER')
-  const userName = ref<string>('陈志强')
-  const userPhone = ref<string>('13812345678')
+  const saved = loadSession()
+  const isLoggedIn = ref<boolean>(saved?.isLoggedIn ?? false)
+  const currentRoleCode = ref<string>(saved?.currentRoleCode ?? 'STORE_MANAGER')
+  const userName = ref<string>(saved?.userName ?? '陈志强')
+  const userPhone = ref<string>(saved?.userPhone ?? '13812345678')
   /** 演示开关：是否展示 P1 年后预览项 */
-  const showP1Preview = ref<boolean>(false)
+  const showP1Preview = ref<boolean>(saved?.showP1Preview ?? false)
+
+  function persist() {
+    try {
+      const payload: SavedSession = {
+        isLoggedIn: isLoggedIn.value,
+        currentRoleCode: currentRoleCode.value,
+        userName: userName.value,
+        userPhone: userPhone.value,
+        showP1Preview: showP1Preview.value
+      }
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+    } catch {
+      // 忽略隐私模式或存储受限异常
+    }
+  }
 
   const currentRole = computed<RoleDefinition>(() => {
     return ROLES.find((r) => r.code === currentRoleCode.value) || ROLES[0]
@@ -56,6 +91,7 @@ export const useAuthStore = defineStore('auth', () => {
       GROUP_FINANCE: '刘芳'
     }
     userName.value = roleMap[roleCode] || '演示用户'
+    persist()
   }
 
   /** 登录后落地页：该角色菜单中的第一个页面（与侧边栏顺序一致） */
@@ -71,7 +107,16 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     isLoggedIn.value = false
+    try {
+      sessionStorage.removeItem(STORAGE_KEY)
+    } catch {
+      // ignore
+    }
   }
+
+  watch(showP1Preview, () => {
+    if (isLoggedIn.value) persist()
+  })
 
   /** 手机号脱敏（依据权限管理设计 V0.1 固定角色规则） */
   function formatPhone(phone: string): string {
