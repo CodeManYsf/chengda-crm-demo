@@ -1,0 +1,665 @@
+<template>
+  <div class="page">
+    <div class="page-header">
+      <div class="inline">
+        <h1 class="page-title">维修工单</h1>
+        <span class="subtle desktop-only">{{ updated }}</span>
+      </div>
+      <el-button v-if="auth.currentRole.canImport" type="primary" icon="Upload" @click="openImport">
+        导入维修原表
+      </el-button>
+    </div>
+
+    <section class="section-card">
+      <el-tabs v-model="tab">
+        <!-- 工单查询 -->
+        <el-tab-pane label="工单查询" name="orders">
+          <div class="toolbar">
+            <el-select v-model="timeType" class="time-type" aria-label="时间类型">
+              <el-option label="开单日期" value="openedAt" />
+              <el-option label="结算日期" value="settledAt" />
+              <el-option label="交车日期" value="deliveredAt" />
+            </el-select>
+            <el-date-picker
+              v-model="range"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              class="range"
+              aria-label="日期范围"
+            />
+            <el-input
+              v-model.trim="keyword"
+              class="query"
+              clearable
+              prefix-icon="Search"
+              aria-label="搜索工单"
+              placeholder="工单号、车牌号、VIN 或车主"
+            />
+            <el-select v-model="storeId" clearable placeholder="全部门店" class="store-select" aria-label="门店">
+              <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
+            </el-select>
+            <el-select v-model="status" clearable placeholder="工单状态" aria-label="工单状态">
+              <el-option v-for="s in statusOptions" :key="s" :label="s" :value="s" />
+            </el-select>
+            <el-button link type="primary" @click="expanded = !expanded">
+              {{ expanded ? '收起筛选' : '更多筛选' }}
+            </el-button>
+            <el-button @click="resetFilters">重置</el-button>
+          </div>
+
+          <div v-if="expanded" class="toolbar more">
+            <el-select v-model="brand" clearable placeholder="车辆品牌" aria-label="车辆品牌">
+              <el-option v-for="b in brandOptions" :key="b" :label="b" :value="b" />
+            </el-select>
+            <el-select v-model="repairType" clearable placeholder="维修类型" aria-label="维修类型">
+              <el-option v-for="t in repairTypeOptions" :key="t" :label="t" :value="t" />
+            </el-select>
+            <el-select v-model="advisor" clearable placeholder="服务顾问" aria-label="服务顾问">
+              <el-option v-for="a in advisorOptions" :key="a" :label="a" :value="a" />
+            </el-select>
+            <el-checkbox v-model="pendingOnly">仅看待核工单</el-checkbox>
+          </div>
+
+          <el-table :data="filtered" row-key="id" empty-text="当前条件下没有维修工单">
+            <el-table-column label="维修工单号" min-width="132">
+              <template #default="{ row }">
+                <button class="text-action" @click="openDetail(row)">{{ row.id }}</button>
+              </template>
+            </el-table-column>
+            <el-table-column label="所属门店" min-width="150" show-overflow-tooltip>
+              <template #default="{ row }">{{ storeName(row.storeId) }}</template>
+            </el-table-column>
+            <el-table-column prop="plate" label="车牌号" min-width="96" />
+            <el-table-column v-if="!narrow" label="品牌 / 车型" min-width="168" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.brand }} · {{ row.model }}</template>
+            </el-table-column>
+            <el-table-column label="维修类型" min-width="110">
+              <template #default="{ row }">{{ row.repairType }}<span v-if="row.repairSubType" class="subtle"> · {{ row.repairSubType }}</span></template>
+            </el-table-column>
+            <el-table-column v-if="!mobile" prop="advisor" label="服务顾问" min-width="92" />
+            <el-table-column label="工单状态" min-width="150">
+              <template #default="{ row }">
+                <span class="status" :class="statusClass(row.status)">{{ row.status }}</span>
+                <span v-if="row.pending" class="status danger pending-tag">待核</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="结算金额" align="right" min-width="110">
+              <template #default="{ row }">
+                {{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}
+              </template>
+            </el-table-column>
+            <el-table-column v-if="!narrow" prop="openedAt" label="开单时间" align="right" min-width="136" />
+          </el-table>
+          <div class="footer-note">
+            共 {{ filtered.length }} 张工单 · 待核 {{ pendingCount }} 张 · {{ auth.currentRole.scopeLabel }}
+          </div>
+        </el-tab-pane>
+
+        <!-- 导入批次与异常 -->
+        <el-tab-pane label="导入批次" name="batches">
+          <el-table :data="scopedBatches" empty-text="暂无导入批次">
+            <el-table-column prop="id" label="批次号" min-width="150" />
+            <el-table-column prop="template" label="来源模板" min-width="180" show-overflow-tooltip />
+            <el-table-column label="所属门店" min-width="150" show-overflow-tooltip>
+              <template #default="{ row }">{{ storeName(row.storeId) }}</template>
+            </el-table-column>
+            <el-table-column prop="file" label="文件名称" min-width="170" show-overflow-tooltip />
+            <el-table-column prop="total" label="总行数" align="right" width="86" />
+            <el-table-column prop="ok" label="可入库" align="right" width="86" />
+            <el-table-column prop="dup" label="重复跳过" align="right" width="92" />
+            <el-table-column label="异常待核" align="right" width="96">
+              <template #default="{ row }">
+                <span :class="{ 'num-wait': row.pending > 0 }">{{ row.pending }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="time" label="导入时间" align="right" min-width="140" />
+            <el-table-column label="操作" width="96" align="right">
+              <template #default="{ row }">
+                <button class="text-action" @click="openExceptions(row)">核对异常</button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div class="footer-note">{{ auth.currentRole.scopeLabel }}</div>
+        </el-tab-pane>
+      </el-tabs>
+    </section>
+
+    <!-- 工单详情：33 个维修字段按 6 组展示 -->
+    <el-drawer v-model="detailVisible" :title="current?.id" size="560px" @closed="current = null">
+      <template v-if="current">
+        <div class="drawer-sub">
+          <span class="status" :class="statusClass(current.status)">{{ current.status }}</span>
+          <span class="subtle">{{ current.plate }} · {{ current.brand }} {{ current.model }}</span>
+        </div>
+        <div v-if="current.pending" class="pending-box">待核：{{ current.pending }}</div>
+
+        <section v-for="group in groups" :key="group.title" class="detail-group">
+          <h3 class="group-title">
+            {{ group.title }}
+            <span class="subtle">{{ group.fields.length }} 项</span>
+          </h3>
+          <dl class="detail-list">
+            <template v-for="[label, value] in group.fields" :key="label">
+              <dt>{{ label }}</dt>
+              <dd>{{ value }}</dd>
+            </template>
+          </dl>
+
+          <div v-if="group.title === '维修内容'" class="process-block">
+            <div class="process-title">工序明细（{{ current.processes.length }} 道）</div>
+            <el-table :data="current.processes" size="small" border>
+              <el-table-column prop="no" label="工序号" width="84" />
+              <el-table-column prop="item" label="工序项目" min-width="150" />
+              <el-table-column label="工序状态" width="104">
+                <template #default="{ row }">
+                  <span class="status" :class="statusClass(row.status)">{{ row.status }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="竣工" width="70" align="center">
+                <template #default="{ row }">{{ row.completed ? '是' : '否' }}</template>
+              </el-table-column>
+            </el-table>
+          </div>
+        </section>
+      </template>
+      <template #footer>
+        <el-button @click="detailVisible = false">关闭</el-button>
+      </template>
+    </el-drawer>
+
+    <!-- 导入维修原表 -->
+    <el-dialog v-model="importVisible" title="导入维修原表" width="640px" @closed="resetImport">
+      <el-form label-width="96px">
+        <el-form-item label="所属门店">
+          <el-select v-model="importForm.storeId" placeholder="请选择门店" style="width: 100%">
+            <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="来源模板">
+          <el-select v-model="importForm.template" placeholder="请选择来源模板" style="width: 100%">
+            <el-option v-for="t in IMPORT_TEMPLATES" :key="t" :label="t" :value="t" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="原表文件">
+          <el-upload
+            v-model:file-list="fileList"
+            class="import-upload"
+            drag
+            :auto-upload="false"
+            :limit="1"
+            accept=".xlsx,.xls,.csv"
+            :on-change="onFileChange"
+            :on-remove="onFileRemove"
+          >
+            <el-icon class="upload-icon"><UploadFilled /></el-icon>
+            <div class="upload-text">将原表拖到此处，或 <em>点击选择文件</em></div>
+            <template #tip>
+              <div class="upload-tip">支持 .xlsx / .xls / .csv，单次导入 1 个文件</div>
+            </template>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+
+      <div v-if="validated" class="validate-box">
+        <div class="stat-tiles">
+          <div><span>总行数</span><strong>{{ validated.total }}</strong></div>
+          <div><span>可入库</span><strong class="ok">{{ validated.ok }}</strong></div>
+          <div><span>重复跳过</span><strong>{{ validated.dup }}</strong></div>
+          <div><span>异常待核</span><strong class="num-wait">{{ validated.exceptions.length }}</strong></div>
+        </div>
+        <el-table :data="validated.exceptions" size="small" border max-height="220">
+          <el-table-column prop="row" label="原行号" width="90" />
+          <el-table-column prop="field" label="字段" width="140" />
+          <el-table-column prop="reason" label="异常说明" min-width="200" />
+        </el-table>
+      </div>
+
+      <template #footer>
+        <el-button @click="importVisible = false">取消</el-button>
+        <el-button v-if="!validated" type="primary" :disabled="!canValidate" @click="runValidate">开始校验</el-button>
+        <el-button v-else type="primary" @click="confirmImport">确认入库</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批次异常核对 -->
+    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="600px">
+      <p class="subtle exception-tip">异常行需在原表中更正后重新导入，更正前相应工单保留待核状态。</p>
+      <el-table :data="exceptionBatch?.exceptions ?? []" size="small" border empty-text="本批次无异常">
+        <el-table-column prop="row" label="原行号" width="90" />
+        <el-table-column prop="field" label="字段" width="140" />
+        <el-table-column prop="reason" label="异常说明" min-width="200" />
+      </el-table>
+      <template #footer>
+        <el-button type="primary" @click="exceptionVisible = false">知道了</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { ElMessage, type UploadFile, type UploadFiles } from 'element-plus'
+import { useAuthStore } from '@/stores/auth'
+import { useViewport } from '@/layout/useViewport'
+import { STORES } from '@/mock/orgData'
+import {
+  IMPORT_TEMPLATES,
+  REPAIR_BATCHES,
+  REPAIR_ORDERS,
+  type ImportException,
+  type RepairBatch,
+  type RepairOrder
+} from '@/mock/repair'
+import { updated } from '@/mock/business'
+
+const auth = useAuthStore()
+const route = useRoute()
+const { narrow, mobile } = useViewport()
+
+const tab = ref(route.query.tab === 'batches' ? 'batches' : 'orders')
+const orders = ref<RepairOrder[]>([...REPAIR_ORDERS])
+const batches = ref<RepairBatch[]>([...REPAIR_BATCHES])
+
+/* ---------- 数据范围 ---------- */
+const scopeIds = computed(() => new Set(auth.authorizedStores.map((s) => s.id)))
+const scopedOrders = computed(() => orders.value.filter((o) => scopeIds.value.has(o.storeId)))
+const scopedBatches = computed(() => batches.value.filter((b) => scopeIds.value.has(b.storeId)))
+
+function storeName(id: string) {
+  return STORES.find((s) => s.id === id)?.name ?? id
+}
+
+function statusClass(s: string) {
+  if (['已结算', '已交车'].includes(s)) return 'good'
+  if (s === '待结算') return 'wait'
+  return 'active-state'
+}
+
+const uniq = (values: string[]) => [...new Set(values)].sort()
+const statusOptions = computed(() => uniq(scopedOrders.value.map((o) => o.status)))
+const brandOptions = computed(() => uniq(scopedOrders.value.map((o) => o.brand)))
+const repairTypeOptions = computed(() => uniq(scopedOrders.value.map((o) => o.repairType)))
+const advisorOptions = computed(() => uniq(scopedOrders.value.map((o) => o.advisor)))
+
+/* ---------- 查询 ---------- */
+const timeType = ref<'openedAt' | 'settledAt' | 'deliveredAt'>('openedAt')
+const range = ref<string[] | null>(['2026-12-01', '2026-12-22'])
+const keyword = ref('')
+const storeId = ref('')
+const status = ref('')
+const brand = ref('')
+const repairType = ref('')
+const advisor = ref('')
+const pendingOnly = ref(false)
+const expanded = ref(false)
+
+const filtered = computed(() =>
+  scopedOrders.value.filter((o) => {
+    if (range.value && range.value.length === 2) {
+      const day = o[timeType.value]?.slice(0, 10)
+      if (!day || day < range.value[0] || day > range.value[1]) return false
+    }
+    if (storeId.value && o.storeId !== storeId.value) return false
+    if (status.value && o.status !== status.value) return false
+    if (brand.value && o.brand !== brand.value) return false
+    if (repairType.value && o.repairType !== repairType.value) return false
+    if (advisor.value && o.advisor !== advisor.value) return false
+    if (pendingOnly.value && !o.pending) return false
+    if (keyword.value) {
+      const text = [o.id, o.plate, o.vin ?? '', o.ownerName].join(' ').toUpperCase()
+      if (!text.includes(keyword.value.toUpperCase())) return false
+    }
+    return true
+  })
+)
+
+const pendingCount = computed(() => filtered.value.filter((o) => o.pending).length)
+
+function resetFilters() {
+  timeType.value = 'openedAt'
+  range.value = ['2026-12-01', '2026-12-22']
+  keyword.value = ''
+  storeId.value = ''
+  status.value = ''
+  brand.value = ''
+  repairType.value = ''
+  advisor.value = ''
+  pendingOnly.value = false
+}
+
+/* ---------- 详情（33 字段） ---------- */
+const detailVisible = ref(false)
+const current = ref<RepairOrder | null>(null)
+
+function openDetail(row: RepairOrder) {
+  current.value = row
+  detailVisible.value = true
+}
+
+const DASH = '—'
+const yn = (v: boolean | null) => (v === null ? DASH : v ? '是' : '否')
+const money = (v: number | null) => (v === null ? DASH : auth.formatAmount(v))
+const orDash = (v: string | null) => v ?? DASH
+
+const groups = computed(() => {
+  const o = current.value
+  if (!o) return []
+  return [
+    {
+      title: '工单信息',
+      fields: [
+        ['所属门店', storeName(o.storeId)],
+        ['来源系统', o.sourceSystem],
+        ['维修工单号', o.id],
+        ['开单时间', o.openedAt],
+        ['服务顾问', o.advisor],
+        ['工单状态', o.status]
+      ] as [string, string][]
+    },
+    {
+      title: '车辆信息',
+      fields: [
+        ['VIN 车架号', o.vin ?? '缺失（待核）'],
+        ['车牌号', o.plate],
+        ['车辆品牌', o.brand],
+        ['车型', o.model],
+        ['进厂里程', o.mileage === null ? DASH : `${o.mileage.toLocaleString('zh-CN')} 公里`]
+      ] as [string, string][]
+    },
+    {
+      title: '联系人',
+      fields: [
+        ['车主姓名', o.ownerName],
+        ['车主联系电话', auth.formatPhone(o.ownerPhone)],
+        ['送修人姓名', o.driverName || DASH],
+        ['送修人手机', o.driverPhone ? auth.formatPhone(o.driverPhone) : DASH]
+      ] as [string, string][]
+    },
+    {
+      title: '维修内容',
+      fields: [
+        ['维修类型', o.repairType],
+        ['维修细分', o.repairSubType || DASH],
+        ['维修项目摘要', o.itemSummary || DASH],
+        ['工序号', o.processes.map((p) => p.no).join('、') || DASH],
+        ['工序状态', o.processes.map((p) => p.status).join('、') || DASH]
+      ] as [string, string][]
+    },
+    {
+      title: '维修进度',
+      fields: [
+        ['是否竣工', yn(o.completed)],
+        ['竣工时间', orDash(o.completedAt)],
+        ['结算时间', orDash(o.settledAt)],
+        ['是否结清', yn(o.paidOff)],
+        ['是否交车', yn(o.delivered)],
+        ['交车时间', orDash(o.deliveredAt)]
+      ] as [string, string][]
+    },
+    {
+      title: '费用结算',
+      fields: [
+        ['结算单号', orDash(o.settleNo)],
+        ['结算对象', o.settleObject],
+        ['维修金额', money(o.repairAmount)],
+        ['结算金额', money(o.settleAmount)],
+        ['应收金额', money(o.receivable)],
+        ['收款金额', money(o.received)],
+        ['实收维修总费用', money(o.actualTotal)]
+      ] as [string, string][]
+    }
+  ]
+})
+
+/* ---------- 导入 ---------- */
+const importVisible = ref(false)
+const importForm = reactive({ storeId: '', template: '', file: '' })
+const fileList = ref<UploadFiles>([])
+const validated = ref<{ total: number; ok: number; dup: number; exceptions: ImportException[] } | null>(null)
+const canValidate = computed(() => !!(importForm.storeId && importForm.template && importForm.file))
+
+watch(
+  () => [importForm.storeId, importForm.template, importForm.file],
+  () => (validated.value = null)
+)
+
+function openImport() {
+  resetImport()
+  importVisible.value = true
+}
+
+function resetImport() {
+  importForm.storeId = ''
+  importForm.template = ''
+  importForm.file = ''
+  fileList.value = []
+  validated.value = null
+}
+
+function onFileChange(file: UploadFile, files: UploadFiles) {
+  fileList.value = files.slice(-1)
+  importForm.file = file.name
+}
+
+function onFileRemove() {
+  importForm.file = ''
+  fileList.value = []
+}
+
+function runValidate() {
+  if (!canValidate.value) return
+  const exceptions: ImportException[] = [
+    { row: 12, field: 'VIN 车架号', reason: '缺失，保留工单待核' },
+    { row: 27, field: '所属门店', reason: '服务店码未匹配，暂存待核' },
+    { row: 58, field: '车主联系电话', reason: '原表为空，不用送修人电话代填' },
+    { row: 93, field: '开单时间', reason: '日期格式无法识别，留空待核' }
+  ]
+  validated.value = { total: 128, ok: 124, dup: 0, exceptions }
+}
+
+function confirmImport() {
+  if (!validated.value) return
+  const v = validated.value
+  const batchId = `PB-20261223-0${batches.value.length + 1}`
+  batches.value.unshift({
+    id: batchId,
+    template: importForm.template,
+    storeId: importForm.storeId,
+    file: importForm.file,
+    total: v.total,
+    ok: v.ok,
+    dup: v.dup,
+    pending: v.exceptions.length,
+    time: '2026-12-23 09:40',
+    exceptions: v.exceptions
+  })
+
+  // 演示：入库后补入两张新工单，便于查看列表变化
+  const template = orders.value.find((o) => o.storeId === importForm.storeId) ?? orders.value[0]
+  if (template) {
+    const added = [1, 2].map(
+      (n): RepairOrder => ({
+        ...template,
+        id: `ARO2612230${n}`,
+        storeId: importForm.storeId,
+        batchId,
+        openedAt: '2026-12-23 09:38',
+        status: '在修',
+        pending: null,
+        settledAt: null,
+        deliveredAt: null,
+        completed: null,
+        completedAt: null,
+        paidOff: null,
+        delivered: null,
+        settleNo: null,
+        settleAmount: null,
+        receivable: null,
+        received: null,
+        actualTotal: null,
+        processes: template.processes.map((p) => ({ ...p, status: '已派工', completed: false }))
+      })
+    )
+    orders.value.unshift(...added)
+  }
+
+  importVisible.value = false
+  tab.value = 'batches'
+  ElMessage.success(`已导入 ${v.ok} 条工单，${v.exceptions.length} 条待核`)
+}
+
+/* ---------- 批次异常 ---------- */
+const exceptionVisible = ref(false)
+const exceptionBatch = ref<RepairBatch | null>(null)
+
+function openExceptions(row: RepairBatch) {
+  exceptionBatch.value = row
+  exceptionVisible.value = true
+}
+</script>
+
+<style scoped>
+.toolbar.more {
+  border-top: 1px dashed var(--cd-border-subtle);
+  background: #fcfdff;
+}
+
+.toolbar .time-type {
+  width: 116px;
+}
+
+.toolbar .range {
+  width: 262px;
+}
+
+.toolbar .store-select {
+  width: 170px;
+}
+
+.pending-tag {
+  margin-left: 6px;
+}
+
+.num-wait {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.drawer-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.pending-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+
+.detail-group {
+  margin-top: 18px;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--cd-border-subtle);
+  margin-bottom: 4px;
+}
+
+.detail-group .detail-list {
+  grid-template-columns: 104px minmax(0, 1fr);
+}
+
+.process-block {
+  margin-top: 12px;
+}
+
+.process-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.import-upload {
+  width: 100%;
+}
+
+.upload-icon {
+  font-size: 32px;
+  color: var(--cd-link);
+  margin: 6px 0;
+}
+
+.upload-text {
+  font-size: 13px;
+  color: var(--cd-text);
+}
+
+.upload-text em {
+  color: var(--cd-link);
+  font-style: normal;
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: var(--cd-muted);
+  margin-top: 4px;
+}
+
+.validate-box {
+  margin-top: 6px;
+  border-top: 1px solid var(--cd-border-subtle);
+  padding-top: 14px;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stat-tiles > div {
+  background: var(--cd-pale);
+  border: 1px solid var(--cd-border-subtle);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-tiles span {
+  font-size: 12px;
+  color: var(--cd-muted);
+}
+
+.stat-tiles strong {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.stat-tiles .ok {
+  color: #077961;
+}
+
+.exception-tip {
+  margin-bottom: 12px;
+}
+</style>
