@@ -154,7 +154,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSGUA84L0NE800412', plate: '鲁B·37D12', brand: '别克', model: 'GL8 ES 陆尊', mileage: 33000.5,
     ownerName: '徐佳', ownerPhone: '13805551234', driverName: '刘伟', driverPhone: '13805557777',
     repairType: '保养', repairSubType: '首保', itemSummary: '首保套餐',
-    processes: [{ no: '0001', item: '首保套餐', status: '已派工', completed: false }],
     repairAmount: 690
   }),
   seed({
@@ -162,10 +161,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSGUA84L0NE126973', plate: '鲁B·Y2233', brand: '别克', model: 'GL8 ES GT', mileage: 23560.5,
     ownerName: '王海涛', ownerPhone: '13851990011', repairType: '保养', repairSubType: '常规保养',
     itemSummary: '机油及滤芯更换、空气滤芯更换',
-    processes: [
-      { no: '0001', item: '机油及滤芯更换', status: '已结算', completed: true },
-      { no: '0002', item: '空气滤芯更换', status: '已结算', completed: true }
-    ],
     completed: true, completedAt: '2026-12-01 16:30', settledAt: '2026-12-01 16:40', paidOff: true,
     delivered: true, deliveredAt: '2026-12-01 17:05', settleNo: 'JS2612010001',
     repairAmount: 1280, settleAmount: 1280, receivable: 1280, received: 1280, batchId: 'PB-20261222-01'
@@ -175,10 +170,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSGBS84L0NE302623', plate: '鲁B·8BQ623', brand: '别克', model: '全新一代君越 LUXURY', mileage: 41200,
     ownerName: '刘洋', ownerPhone: '13953121678', driverName: '刘小军', driverPhone: '13626680392',
     repairType: '事故', repairSubType: '事故车维修', itemSummary: '右前门钣金及喷漆',
-    processes: [
-      { no: '0001', item: '右前门钣金', status: '已派工', completed: false },
-      { no: '0002', item: '右前门喷漆', status: '已派工', completed: false }
-    ],
     settleObject: '保险理赔', repairAmount: 8600
   }),
   seed({
@@ -186,7 +177,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: null, plate: '鲁B·75L15', brand: '别克', model: 'ES GT', mileage: 15700,
     ownerName: '李晓', ownerPhone: '13780986214', repairType: '维修', repairSubType: '小修',
     itemSummary: '前制动片更换',
-    processes: [{ no: '0001', item: '前制动片更换', status: '已竣工', completed: true }],
     completed: true, completedAt: '2026-12-05 11:20', repairAmount: 1950,
     pending: 'VIN 缺失，无法关联车辆，保留工单待核', batchId: 'PB-20261222-01'
   }),
@@ -195,7 +185,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSGUA84L0NE555120', plate: '苏A·D7H21', brand: '别克', model: 'GL8 陆尊 豪华版', mileage: 58300,
     ownerName: '陈建国', ownerPhone: '13337778899', repairType: '保修', repairSubType: '质保内维修',
     itemSummary: '转向助力故障检修',
-    processes: [{ no: '0001', item: '转向系统检测及修复', status: '已结算', completed: true }],
     completed: true, completedAt: '2026-12-05 15:10', settledAt: '2026-12-05 15:30', paidOff: true,
     settleNo: 'JS2612050006', settleObject: '免费索赔', repairAmount: 2380, settleAmount: 2380,
     receivable: 2380, received: 2380, batchId: 'PB-20261215-03'
@@ -205,7 +194,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSVNV4A41N2061234', plate: '苏A·B3K71', brand: '上汽大众', model: '帕萨特 330TSI 豪华版', mileage: 36100,
     ownerName: '赵丽', ownerPhone: '13611223344', driverName: '赵伟', driverPhone: '13611223355',
     repairType: '保养', repairSubType: '二保', itemSummary: '二保套餐（机油、滤芯、刹车油）',
-    processes: [{ no: '0001', item: '二保套餐', status: '已结算', completed: true }],
     completed: true, completedAt: '2026-12-06 15:40', settledAt: '2026-12-06 15:55', paidOff: true,
     delivered: true, deliveredAt: '2026-12-06 16:10', settleNo: 'JS2612060002',
     repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261222-01'
@@ -215,18 +203,13 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', brand: '上汽大众', model: '途观L 380TSI', mileage: 12800,
     ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
     itemSummary: '前保险杠异响检查',
-    processes: [{ no: '0001', item: '前保险杠检查', status: '在修', completed: false }],
     pending: '原表车主姓名与联系电话缺失，未以送修人信息代填'
   }),
   seed({
     id: 'ARO26122010', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
     vin: 'LSVNV4A41N2099321', plate: '鲁B·T8062', brand: '比亚迪', model: '宋PLUS DM-i 冠军版', mileage: 19800,
     ownerName: '沈佳', ownerPhone: '13700876543', repairType: '维修', repairSubType: '',
-    itemSummary: '刹车系统及轮胎更换',
-    processes: [
-      { no: '0001', item: '刹车片更换', status: '已结算', completed: true },
-      { no: '0002', item: '轮胎更换 ×4', status: '已结算', completed: true }
-    ],
+    itemSummary: '刹车片更换、轮胎更换 ×4',
     completed: true, completedAt: '2026-12-10 16:00', settledAt: '2026-12-10 16:25', paidOff: true,
     delivered: true, deliveredAt: '2026-12-10 16:40', settleNo: 'JS2612100001',
     repairAmount: 3260, settleAmount: 3260, receivable: 3260, received: 3260, batchId: 'PB-20261219-02'
@@ -236,10 +219,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LFV3A28K9N3118760', plate: '鲁B·N6X55', brand: '奥迪', model: 'A6L 45TFSI', mileage: 41800.5,
     ownerName: '张建国', ownerPhone: '13900002222', driverName: '张伟', driverPhone: '13900003333',
     repairType: '维修', repairSubType: '', itemSummary: '发动机故障码诊断、节气门清洗',
-    processes: [
-      { no: '0001', item: '节气门清洗', status: '已竣工', completed: true },
-      { no: '0002', item: '故障码诊断', status: '已派工', completed: false }
-    ],
     repairAmount: 1580, batchId: 'PB-20261219-02'
   }),
   seed({
@@ -247,7 +226,6 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     vin: 'LSGUA84L0NE777001', plate: '苏A·K2L09', brand: '别克', model: '昂科威 PLUS 25T', mileage: 6200,
     ownerName: '马云飞', ownerPhone: '13512345678', repairType: '索赔', repairSubType: '厂家索赔',
     itemSummary: '车门玻璃升降器更换',
-    processes: [{ no: '0001', item: '车门玻璃升降器更换', status: '已结算', completed: true }],
     completed: true, completedAt: '2026-12-15 15:00', settledAt: '2026-12-16 09:10', paidOff: true,
     delivered: true, deliveredAt: '2026-12-16 10:00', settleNo: 'JS2612150009', settleObject: '免费索赔',
     repairAmount: 1120, settleAmount: 1120, receivable: 1120, received: 1120, batchId: 'PB-20261215-03'

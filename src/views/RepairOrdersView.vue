@@ -44,9 +44,6 @@
             <el-select v-model="storeId" clearable placeholder="全部门店" class="store-select" aria-label="门店">
               <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
             </el-select>
-            <el-select v-model="status" clearable placeholder="工单状态" aria-label="工单状态">
-              <el-option v-for="s in statusOptions" :key="s" :label="s" :value="s" />
-            </el-select>
             <el-button link type="primary" @click="expanded = !expanded">
               {{ expanded ? '收起筛选' : '更多筛选' }}
             </el-button>
@@ -54,6 +51,12 @@
           </div>
 
           <div v-if="expanded" class="toolbar more">
+            <el-select v-model="status" clearable placeholder="工单状态" aria-label="工单状态">
+              <el-option v-for="s in statusOptions" :key="s" :label="s" :value="s" />
+            </el-select>
+            <el-select v-model="sourceSystem" clearable placeholder="来源系统" aria-label="来源系统">
+              <el-option v-for="src in sourceOptions" :key="src" :label="src" :value="src" />
+            </el-select>
             <el-select v-model="brand" clearable placeholder="车辆品牌" aria-label="车辆品牌">
               <el-option v-for="b in brandOptions" :key="b" :label="b" :value="b" />
             </el-select>
@@ -64,6 +67,11 @@
               <el-option v-for="a in advisorOptions" :key="a" :label="a" :value="a" />
             </el-select>
             <el-checkbox v-model="pendingOnly">仅看待核工单</el-checkbox>
+          </div>
+
+          <div v-if="batchFilter" class="batch-filter-bar">
+            <span class="subtle">按导入批次查看：</span>
+            <el-tag closable size="small" @close="batchFilter = ''">{{ batchFilter }}</el-tag>
           </div>
 
           <el-table :data="pagedOrders" row-key="id" border empty-text="当前条件下没有维修工单">
@@ -143,7 +151,11 @@
         <!-- 导入批次与异常 -->
         <el-tab-pane label="导入批次" name="batches">
           <el-table :data="pagedBatches" empty-text="暂无导入批次">
-            <el-table-column prop="id" label="批次号" min-width="150" />
+            <el-table-column label="批次号" min-width="156">
+              <template #default="{ row }">
+                <button class="text-action mono" @click="viewBatchOrders(row.id)">{{ row.id }}</button>
+              </template>
+            </el-table-column>
             <el-table-column prop="template" label="识别来源" min-width="180" show-overflow-tooltip />
             <el-table-column label="所属门店" min-width="150" show-overflow-tooltip>
               <template #default="{ row }">{{ storeName(row.storeId) }}</template>
@@ -195,14 +207,14 @@
             {{ group.title }}
             <span class="subtle">{{ group.fields.length }} 项</span>
           </h3>
-          <dl class="detail-list">
-            <template v-for="[label, value] in group.fields" :key="label">
-              <dt>{{ label }}</dt>
-              <dd>{{ value }}</dd>
-            </template>
-          </dl>
+          <div class="detail-grid">
+            <div v-for="[label, value] in group.fields" :key="label" class="detail-cell">
+              <span class="detail-label">{{ label }}</span>
+              <span class="detail-value">{{ value }}</span>
+            </div>
+          </div>
 
-          <div v-if="group.title === '维修内容'" class="process-block">
+          <div v-if="group.title === '维修内容' && current.processes.length > 0" class="process-block">
             <div class="process-title">工序明细（{{ current.processes.length }} 道）</div>
             <el-table :data="current.processes" size="small" border>
               <el-table-column prop="no" label="工序号" min-width="136" show-overflow-tooltip />
@@ -354,6 +366,7 @@ function storeName(id: string) {
 
 const uniq = (values: string[]) => [...new Set(values)].sort()
 const statusOptions = computed(() => uniq(scopedOrders.value.map((o) => o.status)))
+const sourceOptions = computed(() => uniq(scopedOrders.value.map((o) => o.sourceSystem)))
 const brandOptions = computed(() => uniq(scopedOrders.value.map((o) => o.brand)))
 const repairTypeOptions = computed(() =>
   uniq(scopedOrders.value.flatMap((o) => o.repairType.split('/').map((t) => t.trim()).filter(Boolean)))
@@ -371,10 +384,12 @@ const range = ref<string[] | null>(['2026-12-01', '2026-12-23'])
 const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const storeId = ref('')
 const status = ref('')
+const sourceSystem = ref('')
 const brand = ref('')
 const repairType = ref('')
 const advisor = ref('')
 const pendingOnly = ref(false)
+const batchFilter = ref('')
 const expanded = ref(false)
 
 const orderPage = ref(1)
@@ -384,12 +399,14 @@ const batchPageSize = ref(10)
 
 const filtered = computed(() =>
   scopedOrders.value.filter((o) => {
+    if (batchFilter.value && o.batchId !== batchFilter.value) return false
     if (range.value && range.value.length === 2) {
       const day = o[timeType.value]?.slice(0, 10)
       if (!day || day < range.value[0] || day > range.value[1]) return false
     }
     if (storeId.value && o.storeId !== storeId.value) return false
     if (status.value && o.status !== status.value) return false
+    if (sourceSystem.value && o.sourceSystem !== sourceSystem.value) return false
     if (brand.value && o.brand !== brand.value) return false
     if (repairType.value && !o.repairType.split('/').map((t) => t.trim()).includes(repairType.value)) return false
     if (advisor.value && o.advisor !== advisor.value) return false
@@ -416,9 +433,16 @@ const pagedBatches = computed(() => {
   return scopedBatches.value.slice(start, start + batchPageSize.value)
 })
 
-watch([timeType, range, keyword, storeId, status, brand, repairType, advisor, pendingOnly], () => {
+watch([timeType, range, keyword, storeId, status, sourceSystem, brand, repairType, advisor, pendingOnly, batchFilter], () => {
   orderPage.value = 1
 })
+
+function viewBatchOrders(id: string) {
+  resetFilters()
+  range.value = null
+  batchFilter.value = id
+  tab.value = 'orders'
+}
 
 function resetFilters() {
   timeType.value = 'openedAt'
@@ -426,10 +450,12 @@ function resetFilters() {
   keyword.value = ''
   storeId.value = ''
   status.value = ''
+  sourceSystem.value = ''
   brand.value = ''
   repairType.value = ''
   advisor.value = ''
   pendingOnly.value = false
+  batchFilter.value = ''
   orderPage.value = 1
 }
 
@@ -534,8 +560,12 @@ const groups = computed(() => {
         ['维修类型', o.repairType],
         ['维修细分', o.repairSubType || DASH],
         ['维修项目摘要', o.itemSummary || DASH],
-        ['工序号', o.processes.map((p) => p.no).join('、') || DASH],
-        ['工序状态', o.processes.map((p) => p.status).join('、') || DASH]
+        ...(o.processes.length > 0
+          ? ([
+              ['工序号', o.processes.map((p) => p.no).join('、')],
+              ['工序状态', o.processes.map((p) => p.status).join('、')]
+            ] as [string, string][])
+          : [])
       ] as [string, string][]
     },
     {
@@ -799,8 +829,46 @@ function openExceptions(row: RepairBatch) {
   margin-bottom: 4px;
 }
 
-.detail-group .detail-list {
-  grid-template-columns: 104px minmax(0, 1fr);
+.batch-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 10px;
+  font-size: 12.5px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding-top: 8px;
+}
+
+.detail-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+.detail-label {
+  font-size: 11.5px;
+  color: var(--cd-muted);
+}
+
+.detail-value {
+  font-size: 13px;
+  color: var(--cd-text);
+  word-break: break-all;
+}
+
+@media (max-width: 665px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .process-block {
