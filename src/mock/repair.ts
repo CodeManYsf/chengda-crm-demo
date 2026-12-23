@@ -53,10 +53,11 @@ export type FillFieldKey = 'vin' | 'ownerPhone' | 'openedAt'
 
 export interface ImportException {
   row: number
+  orderId?: string | null // 原表维修工单号，为空时显示 —
+  plate?: string // 原表车牌号，便于核对定位
   field: string
   reason: string
-  orderId?: string | null // 可定位到的工单；为空则只能改原表重导
-  fieldKey?: FillFieldKey // 支持在线补填的字段
+  fieldKey?: FillFieldKey // 支持在线补填的字段；未配置则需改原表重导
   resolved?: boolean // 已在线补填
   resolvedAt?: string
 }
@@ -245,9 +246,9 @@ export const REPAIR_BATCHES: RepairBatch[] = [
     id: 'PB-20261222-01', template: '别克 DMS 2.0 维修结算明细', storeId: 's-1', file: '12月维修结算明细_别克.xlsx',
     total: 186, added: 152, updated: 27, dup: 4, pending: 3, time: '2026-12-22 14:20',
     exceptions: [
-      { row: 8, field: 'VIN 车架号', reason: '缺失，关联车辆待核', orderId: 'ARO26122003', fieldKey: 'vin' },
-      { row: 16, field: '所属门店', reason: '服务店码未匹配，暂存待核', orderId: null },
-      { row: 21, field: '车主联系电话', reason: '原表为空，不用送修人电话代填', orderId: 'ARO26122008', fieldKey: 'ownerPhone' }
+      { row: 8, orderId: 'ARO26122003', plate: '鲁B·75L15', field: 'VIN 车架号', reason: '缺失，关联车辆待核', fieldKey: 'vin' },
+      { row: 16, orderId: 'ARO26122019', plate: '鲁B·56K82', field: '所属门店', reason: '服务店码未匹配，暂存待核' },
+      { row: 21, orderId: 'ARO26122008', plate: '苏A·9Q025', field: '车主联系电话', reason: '原表为空，不用送修人电话代填', fieldKey: 'ownerPhone' }
     ]
   },
   {
@@ -261,6 +262,6 @@ export const REPAIR_BATCHES: RepairBatch[] = [
   {
     id: 'PB-20261215-03', template: '别克 DMS 2.0 维修结算明细', storeId: 's-2', file: '经开店12月维修明细.xlsx',
     total: 92, added: 80, updated: 10, dup: 1, pending: 1, time: '2026-12-15 17:30',
-    exceptions: [{ row: 44, field: '开单时间', reason: '日期格式无法识别，留空待核', orderId: null }]
+    exceptions: [{ row: 44, orderId: 'ARO26121511', plate: '苏A·M8310', field: '开单时间', reason: '日期格式无法识别，留空待核' }]
   }
 ]

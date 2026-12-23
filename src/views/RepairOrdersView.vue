@@ -246,7 +246,7 @@
     </el-drawer>
 
     <!-- 导入维修原表 -->
-    <el-dialog v-model="importVisible" title="导入维修原表" width="640px" @closed="resetImport">
+    <el-dialog v-model="importVisible" title="导入维修原表" width="740px" @closed="resetImport">
       <el-form label-width="84px">
         <el-form-item label="所属门店">
           <el-select v-model="importForm.storeId" placeholder="请选择门店" style="width: 100%">
@@ -299,9 +299,15 @@
           <div><span>异常待核</span><strong class="num-wait">{{ validated.exceptions.length }}</strong></div>
         </div>
         <el-table :data="validated.exceptions" size="small" border max-height="220">
-          <el-table-column prop="row" label="原行号" width="90" />
-          <el-table-column prop="field" label="字段" width="140" />
-          <el-table-column prop="reason" label="异常说明" min-width="200" />
+          <el-table-column prop="row" label="原行号" width="72" />
+          <el-table-column label="维修工单号" width="136" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.orderId || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="车牌号" width="104">
+            <template #default="{ row }">{{ row.plate || '—' }}</template>
+          </el-table-column>
+          <el-table-column prop="field" label="字段" width="116" />
+          <el-table-column prop="reason" label="异常说明" min-width="180" />
         </el-table>
       </div>
 
@@ -351,15 +357,21 @@
     </el-drawer>
 
     <!-- 批次异常核对 -->
-    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="760px">
+    <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="900px">
       <p class="subtle exception-tip">
         可定位到工单的异常支持在线补填，补填后工单即时生效；无法定位工单的异常需在原表更正后重新导入。
         重导时，已在线补填的字段优先保留，原表空值不覆盖。
       </p>
       <el-table :data="exceptionBatch?.exceptions ?? []" size="small" border empty-text="本批次无异常">
-        <el-table-column prop="row" label="原行号" width="80" />
-        <el-table-column prop="field" label="字段" width="120" />
-        <el-table-column prop="reason" label="异常说明" min-width="180" />
+        <el-table-column prop="row" label="原行号" width="72" />
+        <el-table-column label="维修工单号" width="136" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.orderId || '—' }}</template>
+        </el-table-column>
+        <el-table-column label="车牌号" width="104">
+          <template #default="{ row }">{{ row.plate || '—' }}</template>
+        </el-table-column>
+        <el-table-column prop="field" label="字段" width="112" />
+        <el-table-column prop="reason" label="异常说明" min-width="170" />
         <el-table-column label="处理" min-width="280">
           <template #default="{ row }">
             <span v-if="row.resolved" class="subtle">已补填 · {{ row.resolvedAt }}</span>
@@ -721,10 +733,10 @@ function runValidate() {
   if (!canValidate.value) return
   const detectedSource = detectSource(importForm.storeId)
   const exceptions: ImportException[] = [
-    { row: 12, field: 'VIN 车架号', reason: '缺失，保留工单待核' },
-    { row: 27, field: '所属门店', reason: '服务店码未匹配，暂存待核' },
-    { row: 58, field: '车主联系电话', reason: '原表为空，不用送修人电话代填' },
-    { row: 93, field: '开单时间', reason: '日期格式无法识别，留空待核' }
+    { row: 12, orderId: 'ARO26122305', plate: '鲁B·68E12', field: 'VIN 车架号', reason: '缺失，保留工单待核' },
+    { row: 27, orderId: 'ARO26122311', plate: '鲁B·91A04', field: '所属门店', reason: '服务店码未匹配，暂存待核' },
+    { row: 58, orderId: 'ARO26122319', plate: '鲁B·32M77', field: '车主联系电话', reason: '原表为空，不用送修人电话代填' },
+    { row: 93, orderId: 'ARO26122328', plate: '鲁B·45C19', field: '开单时间', reason: '日期格式无法识别，留空待核' }
   ]
   validated.value = {
     detectedSource,
