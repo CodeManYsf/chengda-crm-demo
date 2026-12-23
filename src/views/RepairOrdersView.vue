@@ -69,11 +69,6 @@
             <el-checkbox v-model="pendingOnly">仅看待核工单</el-checkbox>
           </div>
 
-          <div v-if="batchFilter" class="batch-filter-bar">
-            <span class="subtle">按导入批次查看：</span>
-            <el-tag closable size="small" @close="batchFilter = ''">{{ batchFilter }}</el-tag>
-          </div>
-
           <el-table :data="pagedOrders" row-key="id" border empty-text="当前条件下没有维修工单">
             <el-table-column type="index" label="序号" width="58" align="center" fixed="left" :index="rowIndex" />
             <el-table-column label="维修工单号" width="192" fixed="left" show-overflow-tooltip>
@@ -153,7 +148,7 @@
           <el-table :data="pagedBatches" empty-text="暂无导入批次">
             <el-table-column label="批次号" min-width="156">
               <template #default="{ row }">
-                <button class="text-action mono" @click="viewBatchOrders(row.id)">{{ row.id }}</button>
+                <button class="text-action mono" @click="openBatchOrders(row)">{{ row.id }}</button>
               </template>
             </el-table-column>
             <el-table-column prop="template" label="识别来源" min-width="180" show-overflow-tooltip />
@@ -315,6 +310,42 @@
       </template>
     </el-dialog>
 
+    <!-- 批次工单抽屉（留在导入批次 Tab，不跳页） -->
+    <el-drawer v-model="batchDrawerVisible" :title="`批次工单 · ${activeBatch?.id ?? ''}`" size="760px" @closed="activeBatch = null">
+      <template v-if="activeBatch">
+        <div class="batch-meta">
+          <span><strong>{{ activeBatch.template }}</strong></span>
+          <span class="subtle">{{ storeName(activeBatch.storeId) }} · {{ activeBatch.file }}</span>
+        </div>
+        <div class="stat-tiles">
+          <div><span>总行数</span><strong>{{ activeBatch.total }}</strong></div>
+          <div><span>可入库</span><strong class="ok">{{ activeBatch.ok }}</strong></div>
+          <div><span>重复跳过</span><strong>{{ activeBatch.dup }}</strong></div>
+          <div><span>异常待核</span><strong class="num-wait">{{ activeBatch.pending }}</strong></div>
+        </div>
+        <el-table :data="activeBatchOrders" size="small" border empty-text="该批次暂无示例工单记录">
+          <el-table-column label="维修工单号" min-width="170" show-overflow-tooltip>
+            <template #default="{ row }">
+              <button class="text-action mono" @click="openDetail(row)">{{ row.id }}</button>
+            </template>
+          </el-table-column>
+          <el-table-column prop="plate" label="车牌号" width="96" />
+          <el-table-column prop="repairType" label="维修类型" width="96" />
+          <el-table-column prop="status" label="工单状态" width="84" />
+          <el-table-column label="结算金额" align="right" width="102">
+            <template #default="{ row }">
+              <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序</span>
+              <span v-else>{{ row.settleAmount === null ? '—' : auth.formatAmount(row.settleAmount) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="openedAt" label="开单时间" min-width="136" />
+        </el-table>
+      </template>
+      <template #footer>
+        <el-button @click="batchDrawerVisible = false">关闭</el-button>
+      </template>
+    </el-drawer>
+
     <!-- 批次异常核对 -->
     <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="600px">
       <p class="subtle exception-tip">异常行需在原表中更正后重新导入，更正前相应工单保留待核状态。</p>
@@ -389,7 +420,6 @@ const brand = ref('')
 const repairType = ref('')
 const advisor = ref('')
 const pendingOnly = ref(false)
-const batchFilter = ref('')
 const expanded = ref(false)
 
 const orderPage = ref(1)
@@ -399,7 +429,6 @@ const batchPageSize = ref(10)
 
 const filtered = computed(() =>
   scopedOrders.value.filter((o) => {
-    if (batchFilter.value && o.batchId !== batchFilter.value) return false
     if (range.value && range.value.length === 2) {
       const day = o[timeType.value]?.slice(0, 10)
       if (!day || day < range.value[0] || day > range.value[1]) return false
@@ -433,16 +462,9 @@ const pagedBatches = computed(() => {
   return scopedBatches.value.slice(start, start + batchPageSize.value)
 })
 
-watch([timeType, range, keyword, storeId, status, sourceSystem, brand, repairType, advisor, pendingOnly, batchFilter], () => {
+watch([timeType, range, keyword, storeId, status, sourceSystem, brand, repairType, advisor, pendingOnly], () => {
   orderPage.value = 1
 })
-
-function viewBatchOrders(id: string) {
-  resetFilters()
-  range.value = null
-  batchFilter.value = id
-  tab.value = 'orders'
-}
 
 function resetFilters() {
   timeType.value = 'openedAt'
@@ -455,7 +477,6 @@ function resetFilters() {
   repairType.value = ''
   advisor.value = ''
   pendingOnly.value = false
-  batchFilter.value = ''
   orderPage.value = 1
 }
 
@@ -737,7 +758,18 @@ function confirmImport() {
   ElMessage.success(`已导入 ${v.ok} 条工单，${v.exceptions.length} 条待核`)
 }
 
-/* ---------- 批次异常 ---------- */
+/* ---------- 批次工单与异常 ---------- */
+const batchDrawerVisible = ref(false)
+const activeBatch = ref<RepairBatch | null>(null)
+const activeBatchOrders = computed(() =>
+  activeBatch.value ? scopedOrders.value.filter((o) => o.batchId === activeBatch.value?.id) : []
+)
+
+function openBatchOrders(row: RepairBatch) {
+  activeBatch.value = row
+  batchDrawerVisible.value = true
+}
+
 const exceptionVisible = ref(false)
 const exceptionBatch = ref<RepairBatch | null>(null)
 
@@ -829,12 +861,12 @@ function openExceptions(row: RepairBatch) {
   margin-bottom: 4px;
 }
 
-.batch-filter-bar {
+.batch-meta {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px 10px;
-  font-size: 12.5px;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
 }
 
 .detail-grid {
