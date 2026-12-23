@@ -8,7 +8,7 @@
           <span class="subtle desktop-only">{{ updated }}</span>
         </div>
         <div class="header-actions">
-          <el-button v-if="auth.currentRole.canExport" icon="Download" @click="exportCsv">导出</el-button>
+          <el-button v-if="auth.currentRole.canExport" icon="Upload" @click="exportCsv">导出</el-button>
           <el-button type="primary" icon="Plus" @click="openCreate">新建车辆</el-button>
         </div>
       </div>
