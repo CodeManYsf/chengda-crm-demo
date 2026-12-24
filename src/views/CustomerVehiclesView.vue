@@ -14,132 +14,72 @@
       </div>
 
       <section class="section-card">
-        <el-tabs v-model="tab">
-          <!-- 全部车辆 -->
-          <el-tab-pane label="全部车辆" name="all">
-            <div class="toolbar">
-              <el-input
-                v-model.trim="keyword"
-                class="query"
-                clearable
-                prefix-icon="Search"
-                aria-label="搜索车主车辆"
-                placeholder="VIN 车架号、车牌号、车主姓名或手机号"
-              />
-              <el-select v-model="storeId" clearable placeholder="服务门店" class="store-select" aria-label="服务门店">
-                <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
-              </el-select>
-              <el-select v-model="brand" clearable placeholder="车辆品牌" aria-label="车辆品牌">
-                <el-option v-for="b in brandOptions" :key="b" :label="b" :value="b" />
-              </el-select>
-              <el-select v-model="relationStatus" clearable placeholder="人车关系状态" aria-label="人车关系状态">
-                <el-option label="已核实" value="已核实" />
-                <el-option label="待核" value="待核" />
-              </el-select>
-              <el-button @click="resetFilters">重置</el-button>
-            </div>
+        <div class="toolbar">
+          <el-input
+            v-model.trim="keyword"
+            class="query"
+            clearable
+            prefix-icon="Search"
+            aria-label="搜索车主车辆"
+            placeholder="VIN 车架号、车牌号、车主姓名或手机号"
+          />
+          <el-select v-model="storeId" clearable placeholder="服务门店" class="store-select" aria-label="服务门店">
+            <el-option v-for="s in auth.authorizedStores" :key="s.id" :label="s.name" :value="s.id" />
+          </el-select>
+          <el-select v-model="brand" clearable placeholder="车辆品牌" aria-label="车辆品牌">
+            <el-option v-for="b in brandOptions" :key="b" :label="b" :value="b" />
+          </el-select>
+          <el-button @click="resetFilters">重置</el-button>
+        </div>
 
-            <el-table :data="pagedVehicles" row-key="id" empty-text="当前条件下没有车主车辆记录">
-              <el-table-column label="VIN 车架号" min-width="174">
-                <template #default="{ row }">
-                  <button class="text-action mono" @click="openDetail(row)">
-                    {{ row.vin || 'VIN 缺失' }}
-                  </button>
-                </template>
-              </el-table-column>
-              <el-table-column prop="plate" label="车牌号" min-width="102" />
-              <el-table-column v-if="!narrow" label="品牌 / 车系 / 车型" min-width="200" show-overflow-tooltip>
-                <template #default="{ row }">
-                  {{ [row.brand, row.series, row.model].filter(Boolean).join(' · ') }}
-                </template>
-              </el-table-column>
-              <el-table-column label="车主姓名" min-width="96">
-                <template #default="{ row }">{{ row.ownerName || '—' }}</template>
-              </el-table-column>
-              <el-table-column v-if="!mobile" label="车主电话" min-width="124">
-                <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '—' }}</template>
-              </el-table-column>
-              <el-table-column label="人车关系" width="96">
-                <template #default="{ row }">
-                  <span :class="{ 'danger-text': row.relationStatus === '待核' }">
-                    {{ row.relationStatus }}
-                  </span>
-                </template>
-              </el-table-column>
-              <el-table-column v-if="!narrow" label="最近服务门店" min-width="148" show-overflow-tooltip>
-                <template #default="{ row }">{{ storeName(row.serviceStoreId) }}</template>
-              </el-table-column>
-              <el-table-column label="工单数" align="right" width="76">
-                <template #default="{ row }">{{ relatedOrders(row).length }}</template>
-              </el-table-column>
-              <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="106">
-                <template #default="{ row }">{{ row.lastVisitDate || '—' }}</template>
-              </el-table-column>
-              <el-table-column label="操作" width="108" align="right">
-                <template #default="{ row }">
-                  <button class="text-action" @click="openDetail(row)">详情</button>
-                  <button class="text-action action-gap" @click="openEdit(row)">编辑</button>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div class="table-footer">
-              <span class="subtle">共 {{ filtered.length }} 条</span>
-              <el-pagination
-                v-model:current-page="allPage"
-                v-model:page-size="allPageSize"
-                :total="filtered.length"
-                :page-sizes="[10, 20, 50]"
-                :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
-                size="small"
-                background
-              />
-            </div>
-          </el-tab-pane>
-
-          <!-- 待核记录 -->
-          <el-tab-pane :label="`待核记录 (${pendingRecords.length})`" name="pending">
-            <el-table :data="pagedPending" row-key="id" empty-text="当前无待核记录">
-              <el-table-column prop="plate" label="车牌号" min-width="102" />
-              <el-table-column label="VIN 车架号" min-width="170">
-                <template #default="{ row }">
-                  <span v-if="row.vin" class="mono">{{ row.vin }}</span>
-                  <span v-else class="danger-text">缺失</span>
-                </template>
-              </el-table-column>
-              <el-table-column prop="pendingReason" label="待核原因" min-width="260" show-overflow-tooltip />
-              <el-table-column prop="sourceSystem" label="来源系统" min-width="120" />
-              <el-table-column label="服务门店" min-width="144" show-overflow-tooltip>
-                <template #default="{ row }">{{ storeName(row.serviceStoreId) }}</template>
-              </el-table-column>
-              <el-table-column label="来源工单号" min-width="130">
-                <template #default="{ row }">
-                  <button v-if="row.latestOrderId" class="text-action" @click="goRepairOrder(row.latestOrderId)">
-                    {{ row.latestOrderId }}
-                  </button>
-                  <span v-else>—</span>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" width="108" align="right">
-                <template #default="{ row }">
-                  <button class="text-action" @click="openDetail(row)">详情</button>
-                  <button class="text-action action-gap" @click="openEdit(row)">编辑</button>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div class="table-footer">
-              <span class="subtle">共 {{ pendingRecords.length }} 条</span>
-              <el-pagination
-                v-model:current-page="pendingPage"
-                v-model:page-size="pendingPageSize"
-                :total="pendingRecords.length"
-                :page-sizes="[10, 20, 50]"
-                :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
-                size="small"
-                background
-              />
-            </div>
-          </el-tab-pane>
-        </el-tabs>
+        <el-table :data="pagedVehicles" row-key="id" empty-text="当前条件下没有车主车辆记录">
+          <el-table-column label="VIN 车架号" min-width="174">
+            <template #default="{ row }">
+              <button class="text-action mono" @click="openDetail(row)">
+                {{ row.vin || '—' }}
+              </button>
+            </template>
+          </el-table-column>
+          <el-table-column prop="plate" label="车牌号" min-width="118" />
+          <el-table-column v-if="!narrow" label="品牌 / 车系 / 车型" min-width="200" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ [row.brand, row.series, row.model].filter(Boolean).join(' · ') }}
+            </template>
+          </el-table-column>
+          <el-table-column label="车主姓名" min-width="96">
+            <template #default="{ row }">{{ row.ownerName || '—' }}</template>
+          </el-table-column>
+          <el-table-column v-if="!mobile" label="车主电话" min-width="124">
+            <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '—' }}</template>
+          </el-table-column>
+          <el-table-column v-if="!narrow" label="最近服务门店" min-width="148" show-overflow-tooltip>
+            <template #default="{ row }">{{ storeName(row.serviceStoreId) }}</template>
+          </el-table-column>
+          <el-table-column label="工单数" align="right" width="76">
+            <template #default="{ row }">{{ relatedOrders(row).length }}</template>
+          </el-table-column>
+          <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="106">
+            <template #default="{ row }">{{ row.lastVisitDate || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="操作" width="108" align="right">
+            <template #default="{ row }">
+              <button class="text-action" @click="openDetail(row)">详情</button>
+              <button class="text-action action-gap" @click="openEdit(row)">编辑</button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="table-footer">
+          <span class="subtle">共 {{ filtered.length }} 条</span>
+          <el-pagination
+            v-model:current-page="allPage"
+            v-model:page-size="allPageSize"
+            :total="filtered.length"
+            :page-sizes="[10, 20, 50]"
+            :layout="mobile ? 'prev, pager, next' : 'sizes, prev, pager, next, jumper'"
+            size="small"
+            background
+          />
+        </div>
       </section>
     </template>
 
@@ -164,25 +104,18 @@
         </div>
       </div>
 
-      <div v-if="mode === 'detail' && activeRecord?.relationStatus === '待核' && activeRecord.pendingReason" class="pending-banner">
-        待核原因：{{ activeRecord.pendingReason }}
-      </div>
-
       <div class="dms-stage" :style="mode === 'detail' ? watermarkStyle : undefined">
         <!-- 区块 1：基础信息 -->
         <section class="dms-card">
           <div class="dms-card-head">
             <h2>基础信息</h2>
-            <span v-if="mode === 'detail' && activeRecord" class="status" :class="activeRecord.relationStatus === '已核实' ? 'good' : 'danger'">
-              {{ activeRecord.relationStatus }}
-            </span>
           </div>
 
           <div class="form-grid">
             <div class="field-item">
               <label>车主名称</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.ownerName || '—' }}</div>
-              <el-input v-else v-model.trim="form.ownerName" placeholder="原表缺失可留空" clearable />
+              <el-input v-else v-model.trim="form.ownerName" placeholder="车主姓名" clearable />
             </div>
 
             <div class="field-item">
@@ -199,8 +132,8 @@
 
             <div class="field-item">
               <label>VIN 车架号</label>
-              <div v-if="mode === 'detail'" class="readonly-box mono" :class="{ 'is-missing': !activeRecord?.vin }">
-                {{ activeRecord?.vin || '缺失（待核）' }}
+              <div v-if="mode === 'detail'" class="readonly-box mono">
+                {{ activeRecord?.vin || '—' }}
               </div>
               <el-input v-else v-model.trim="form.vin" placeholder="17 位车架号（不含 I/O/Q）" maxlength="17" clearable />
             </div>
@@ -216,22 +149,13 @@
             <div class="field-item">
               <label>车系</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.series || '—' }}</div>
-              <el-input v-else v-model.trim="form.series" placeholder="原表无则留空" clearable />
+              <el-input v-else v-model.trim="form.series" placeholder="如 GL8" clearable />
             </div>
 
             <div class="field-item">
               <label>车型</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.model || '—' }}</div>
               <el-input v-else v-model.trim="form.model" placeholder="如 GL8 ES GT" clearable />
-            </div>
-
-            <div class="field-item">
-              <label>人车关系状态</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.relationStatus || '—' }}</div>
-              <el-select v-else v-model="form.relationStatus">
-                <el-option label="已核实" value="已核实" />
-                <el-option label="待核" value="待核" />
-              </el-select>
             </div>
 
             <div class="field-item">
@@ -337,11 +261,6 @@
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.remark || '—' }}</div>
               <el-input v-else v-model.trim="form.remark" placeholder="选填，勿记录身份证号等敏感信息" clearable />
             </div>
-
-            <div v-if="mode !== 'detail' && form.relationStatus === '待核'" class="field-item span-4">
-              <label>待核原因</label>
-              <el-input v-model.trim="form.pendingReason" placeholder="请注明人车关系或 VIN 待核原因" clearable />
-            </div>
           </div>
         </section>
 
@@ -444,7 +363,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
 import { REPAIR_ORDERS } from '@/mock/repair'
-import { VEHICLE_RECORDS, type RelationStatus, type VehicleRecord } from '@/mock/customer'
+import { VEHICLE_RECORDS, type VehicleRecord } from '@/mock/customer'
 import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
@@ -453,13 +372,11 @@ const { narrow, mobile } = useViewport()
 
 type PageMode = 'list' | 'detail' | 'create' | 'edit'
 const mode = ref<PageMode>('list')
-const tab = ref<'all' | 'pending'>('all')
 const records = ref<VehicleRecord[]>([...VEHICLE_RECORDS])
 
 /* ---------- 授权范围 ---------- */
 const scopeIds = computed(() => new Set(auth.authorizedStores.map((s) => s.id)))
 const scopedRecords = computed(() => records.value.filter((r) => scopeIds.value.has(r.serviceStoreId)))
-const pendingRecords = computed(() => scopedRecords.value.filter((r) => r.relationStatus === '待核'))
 
 function storeName(id: string) {
   return STORES.find((s) => s.id === id)?.name ?? id
@@ -477,21 +394,17 @@ function relatedOrders(record: VehicleRecord) {
 const keyword = ref('')
 const storeId = ref('')
 const brand = ref('')
-const relationStatus = ref<RelationStatus | ''>('')
 
 const brandOptions = computed(() => [...new Set(scopedRecords.value.map((r) => r.brand))].sort())
 const allBrandCandidates = ['别克', '福特', '极氪', '捷豹', '路虎', '腾势', '方程豹', '特斯拉']
 
 const allPage = ref(1)
 const allPageSize = ref(10)
-const pendingPage = ref(1)
-const pendingPageSize = ref(10)
 
 const filtered = computed(() =>
   scopedRecords.value.filter((r) => {
     if (storeId.value && r.serviceStoreId !== storeId.value) return false
     if (brand.value && r.brand !== brand.value) return false
-    if (relationStatus.value && r.relationStatus !== relationStatus.value) return false
     if (keyword.value) {
       const q = keyword.value.toUpperCase()
       const text = [r.vin ?? '', r.plate, r.ownerName ?? '', r.ownerPhone ?? ''].join(' ').toUpperCase()
@@ -506,12 +419,7 @@ const pagedVehicles = computed(() => {
   return filtered.value.slice(start, start + allPageSize.value)
 })
 
-const pagedPending = computed(() => {
-  const start = (pendingPage.value - 1) * pendingPageSize.value
-  return pendingRecords.value.slice(start, start + pendingPageSize.value)
-})
-
-watch([keyword, storeId, brand, relationStatus], () => {
+watch([keyword, storeId, brand], () => {
   allPage.value = 1
 })
 
@@ -519,7 +427,6 @@ function resetFilters() {
   keyword.value = ''
   storeId.value = ''
   brand.value = ''
-  relationStatus.value = ''
   allPage.value = 1
 }
 
@@ -529,12 +436,32 @@ function exportCsv() {
     ElMessage.warning('当前岗位无导出权限')
     return
   }
-  const rows = tab.value === 'pending' ? pendingRecords.value : filtered.value
+  const rows = filtered.value
   if (!rows.length) {
     ElMessage.warning('当前列表没有可导出的数据')
     return
   }
-  const headers = ['VIN车架号', '车牌号', '车辆品牌', '车系', '车型', '车主姓名', '车主联系电话', '人车关系状态', '待核原因', '来源系统', '服务门店', '最近维修工单号']
+  const headers = [
+    'VIN车架号',
+    '车牌号',
+    '车辆品牌',
+    '车系',
+    '车型',
+    '车型年',
+    '车身颜色',
+    '行驶里程(公里)',
+    '车主姓名',
+    '车主联系电话',
+    '送修人姓名',
+    '送修人手机',
+    '最近服务门店',
+    '来源系统',
+    '最近维修工单号',
+    '最近进厂日期',
+    '下次保养日期',
+    '保险公司',
+    '保险结束日期'
+  ]
   const escapeCell = (v: string) => `"${v.replace(/"/g, '""')}"`
   const lines = [
     headers.map(escapeCell).join(','),
@@ -545,13 +472,20 @@ function exportCsv() {
         r.brand,
         r.series ?? '',
         r.model,
+        r.modelYear ?? '',
+        r.color ?? '',
+        r.mileage != null ? String(r.mileage) : '',
         r.ownerName ?? '',
         r.ownerPhone ? auth.formatPhone(r.ownerPhone) : '',
-        r.relationStatus,
-        r.pendingReason ?? '',
-        r.sourceSystem,
+        r.driverName ?? '',
+        r.driverPhone ? auth.formatPhone(r.driverPhone) : '',
         storeName(r.serviceStoreId),
-        r.latestOrderId
+        r.sourceSystem,
+        r.latestOrderId,
+        r.lastVisitDate ?? '',
+        r.nextMaintenanceDate ?? '',
+        r.insuranceCompany ?? '',
+        r.insuranceEndDate ?? ''
       ]
         .map(escapeCell)
         .join(',')
@@ -561,7 +495,7 @@ function exportCsv() {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `车主车辆_${tab.value === 'pending' ? '待核_' : ''}20261223.csv`
+  link.download = '车主车辆_20261223.csv'
   link.click()
   URL.revokeObjectURL(url)
   ElMessage.success(`已导出 ${rows.length} 条记录`)
@@ -594,8 +528,6 @@ function emptyForm() {
     color: '',
     mileage: null as number | null,
     firstVisitDate: '',
-    relationStatus: '已核实' as RelationStatus,
-    pendingReason: '',
     sourceSystem: '手工录入',
     serviceStoreId: auth.authorizedStores[0]?.id ?? '',
     latestOrderId: '',
@@ -627,8 +559,6 @@ function fillForm(r: VehicleRecord) {
     color: r.color ?? '',
     mileage: r.mileage,
     firstVisitDate: r.firstVisitDate ?? '',
-    relationStatus: r.relationStatus,
-    pendingReason: r.pendingReason ?? '',
     sourceSystem: r.sourceSystem,
     serviceStoreId: r.serviceStoreId,
     latestOrderId: r.latestOrderId,
@@ -704,12 +634,25 @@ function saveForm() {
     ElMessage.warning('VIN 需为 17 位字母或数字（不含 I、O、Q）')
     return
   }
-
-  const relation: RelationStatus = !normalizedVin ? '待核' : form.relationStatus
-  const pendingReason =
-    relation === '待核'
-      ? form.pendingReason || (!normalizedVin ? 'VIN 车架号缺失，待核实补充' : '人车关系待核实')
-      : null
+  if (normalizedVin) {
+    const dup = records.value.find((r) => r.vin === normalizedVin && r.id !== activeId.value)
+    if (dup) {
+      ElMessage.warning(`VIN ${normalizedVin} 已存在（车牌 ${dup.plate}），请勿重复新建`)
+      return
+    }
+  }
+  if (form.ownerPhone && !/^1\d{10}$/.test(form.ownerPhone)) {
+    ElMessage.warning('车主联系电话需为 11 位手机号')
+    return
+  }
+  if (form.driverPhone && !/^1\d{10}$/.test(form.driverPhone)) {
+    ElMessage.warning('送修人手机需为 11 位手机号')
+    return
+  }
+  if (form.modelYear && !/^\d{4}$/.test(form.modelYear)) {
+    ElMessage.warning('车型年需为 4 位年份，如 2026')
+    return
+  }
 
   const payload: Omit<VehicleRecord, 'id'> = {
     ownerName: form.ownerName || null,
@@ -723,8 +666,8 @@ function saveForm() {
     color: form.color || null,
     mileage: form.mileage,
     firstVisitDate: form.firstVisitDate || null,
-    relationStatus: relation,
-    pendingReason,
+    relationStatus: '已核实',
+    pendingReason: null,
     sourceSystem: form.sourceSystem || '手工录入',
     serviceStoreId: form.serviceStoreId,
     latestOrderId: form.latestOrderId || '',
@@ -820,10 +763,6 @@ const watermarkStyle = computed(() => {
   margin-left: 12px;
 }
 
-.danger-text {
-  color: var(--el-color-danger);
-}
-
 /* ---------- 详情 / 表单全宽视图 ---------- */
 .detail-topbar {
   display: flex;
@@ -864,15 +803,6 @@ const watermarkStyle = computed(() => {
 .crumb-current {
   color: var(--cd-text);
   font-weight: 600;
-}
-
-.pending-banner {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
 }
 
 .dms-stage {
@@ -961,12 +891,6 @@ const watermarkStyle = computed(() => {
   align-items: center;
   line-height: 1.4;
   word-break: break-all;
-}
-
-.readonly-box.is-missing {
-  color: #b91c1c;
-  background: #fef2f2;
-  border-color: #fecaca;
 }
 
 .detail-footer {
