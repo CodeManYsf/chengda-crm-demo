@@ -1,38 +1,38 @@
 import type { DemoAccount, NavItem, RoleDefinition, StoreNode } from '@/types/crm'
 
-export const PARKS = [
-  { id: 'park-1', name: '城东汽车园区' },
-  { id: 'park-2', name: '城西汽车园区' },
-  { id: 'park-3', name: '经开区汽车园区' },
-  { id: 'park-4', name: '高新汽车园区' },
-  { id: 'park-5', name: '南部新城园区' }
-]
+export const PARKS: { id: string; name: string }[] = []
 
+// 严格按字段清单 R17 候选品牌
 export const BRANDS = [
   { id: 'brand-buick', name: '别克' },
-  { id: 'brand-chevy', name: '雪佛兰' },
-  { id: 'brand-cadillac', name: '凯迪拉克' },
-  { id: 'brand-toyota', name: '一汽丰田' },
-  { id: 'brand-byd', name: '比亚迪' },
-  { id: 'brand-geely', name: '吉利' },
-  { id: 'brand-denza', name: '腾势' },
   { id: 'brand-ford', name: '福特' },
-  { id: 'brand-qnx', name: '全能修' }
+  { id: 'brand-zeekr', name: '极氪' },
+  { id: 'brand-jaguar', name: '捷豹' },
+  { id: 'brand-lr', name: '路虎' },
+  { id: 'brand-denza', name: '腾势' },
+  { id: 'brand-fcb', name: '方程豹' },
+  { id: 'brand-tesla', name: '特斯拉' }
 ]
 
+// 严格按《成达集团CRM名单.xlsx》中的 17 家门店（不虚构任何门店或园区）
 export const STORES: StoreNode[] = [
-  { id: 's-1', name: '成唯达别克旗舰店', brandId: 'brand-buick', brandName: '别克', parkId: 'park-1', parkName: '城东汽车园区', isFullService: false, monthlyOutput: 186.4, monthlyTarget: 200, intakeCount: 842, solicitationRate: 34.2, renewalRate: 58.6, openComplaints: 2, accidentEnabled: true },
-  { id: 's-2', name: '成达别克经开店', brandId: 'brand-buick', brandName: '别克', parkId: 'park-3', parkName: '经开区汽车园区', isFullService: false, monthlyOutput: 142.8, monthlyTarget: 150, intakeCount: 655, solicitationRate: 31.8, renewalRate: 54.1, openComplaints: 1, accidentEnabled: true },
-  { id: 's-3', name: '成达雪佛兰城东店', brandId: 'brand-chevy', brandName: '雪佛兰', parkId: 'park-1', parkName: '城东汽车园区', isFullService: false, monthlyOutput: 96.2, monthlyTarget: 110, intakeCount: 468, solicitationRate: 28.4, renewalRate: 49.5, openComplaints: 0, accidentEnabled: false },
-  { id: 's-4', name: '成达凯迪拉克中心', brandId: 'brand-cadillac', brandName: '凯迪拉克', parkId: 'park-4', parkName: '高新汽车园区', isFullService: false, monthlyOutput: 248.5, monthlyTarget: 240, intakeCount: 612, solicitationRate: 38.6, renewalRate: 63.2, openComplaints: 1, accidentEnabled: true },
-  { id: 's-7', name: '成达一汽丰田城东店', brandId: 'brand-toyota', brandName: '一汽丰田', parkId: 'park-1', parkName: '城东汽车园区', isFullService: false, monthlyOutput: 192.3, monthlyTarget: 185, intakeCount: 880, solicitationRate: 36.1, renewalRate: 60.4, openComplaints: 0, accidentEnabled: true },
-  { id: 's-8', name: '成达比亚迪高新店', brandId: 'brand-byd', brandName: '比亚迪', parkId: 'park-4', parkName: '高新汽车园区', isFullService: false, monthlyOutput: 215.9, monthlyTarget: 210, intakeCount: 1120, solicitationRate: 35.0, renewalRate: 57.2, openComplaints: 2, accidentEnabled: true },
-  { id: 's-9', name: '成达比亚迪经开店', brandId: 'brand-byd', brandName: '比亚迪', parkId: 'park-3', parkName: '经开区汽车园区', isFullService: false, monthlyOutput: 158.4, monthlyTarget: 160, intakeCount: 830, solicitationRate: 33.4, renewalRate: 53.9, openComplaints: 1, accidentEnabled: false },
-  { id: 's-10', name: '成达吉利城西店', brandId: 'brand-geely', brandName: '吉利', parkId: 'park-2', parkName: '城西汽车园区', isFullService: false, monthlyOutput: 108.5, monthlyTarget: 120, intakeCount: 590, solicitationRate: 27.6, renewalRate: 48.2, openComplaints: 2, accidentEnabled: false },
-  { id: 's-11', name: '成达全能修城东店', brandId: 'brand-qnx', brandName: '全能修', parkId: 'park-1', parkName: '城东汽车园区', isFullService: true, monthlyOutput: 84.6, monthlyTarget: 85, intakeCount: 510, solicitationRate: 30.8, renewalRate: 44.0, openComplaints: 0, accidentEnabled: true },
-  { id: 's-12', name: '成达全能修高新店', brandId: 'brand-qnx', brandName: '全能修', parkId: 'park-4', parkName: '高新汽车园区', isFullService: true, monthlyOutput: 76.2, monthlyTarget: 80, intakeCount: 445, solicitationRate: 29.1, renewalRate: 42.5, openComplaints: 1, accidentEnabled: false },
-  { id: 's-13', name: '成达腾势中心', brandId: 'brand-denza', brandName: '腾势', parkId: 'park-4', parkName: '高新汽车园区', isFullService: false, monthlyOutput: 174.5, monthlyTarget: 170, intakeCount: 681, solicitationRate: 35.6, renewalRate: 59.1, openComplaints: 1, accidentEnabled: true },
-  { id: 's-14', name: '成达福特高新店', brandId: 'brand-ford', brandName: '福特', parkId: 'park-4', parkName: '高新汽车园区', isFullService: false, monthlyOutput: 132.0, monthlyTarget: 140, intakeCount: 520, solicitationRate: 30.2, renewalRate: 50.4, openComplaints: 0, accidentEnabled: true }
+  { id: 's-1', name: '成唯达', brandId: 'brand-buick', brandName: '别克', parkId: '', parkName: '', isFullService: true, monthlyOutput: 186.4, monthlyTarget: 200, intakeCount: 842, solicitationRate: 34.2, renewalRate: 58.6, openComplaints: 2, accidentEnabled: true },
+  { id: 's-2', name: '成上达', brandId: 'brand-buick', brandName: '别克', parkId: '', parkName: '', isFullService: true, monthlyOutput: 142.8, monthlyTarget: 150, intakeCount: 655, solicitationRate: 31.8, renewalRate: 54.1, openComplaints: 1, accidentEnabled: true },
+  { id: 's-3', name: '成裕达别克', brandId: 'brand-buick', brandName: '别克', parkId: '', parkName: '', isFullService: true, monthlyOutput: 128.5, monthlyTarget: 140, intakeCount: 590, solicitationRate: 30.6, renewalRate: 52.4, openComplaints: 0, accidentEnabled: true },
+  { id: 's-4', name: '成达崂山', brandId: 'brand-buick', brandName: '别克/福特', parkId: '', parkName: '', isFullService: true, monthlyOutput: 165.0, monthlyTarget: 170, intakeCount: 720, solicitationRate: 33.1, renewalRate: 55.2, openComplaints: 1, accidentEnabled: true },
+  { id: 's-5', name: '胶州福特', brandId: 'brand-ford', brandName: '福特', parkId: '', parkName: '', isFullService: true, monthlyOutput: 112.4, monthlyTarget: 120, intakeCount: 486, solicitationRate: 29.8, renewalRate: 50.1, openComplaints: 0, accidentEnabled: true },
+  { id: 's-6', name: '成圆达', brandId: 'brand-ford', brandName: '福特', parkId: '', parkName: '', isFullService: true, monthlyOutput: 154.2, monthlyTarget: 160, intakeCount: 618, solicitationRate: 32.4, renewalRate: 53.6, openComplaints: 1, accidentEnabled: true },
+  { id: 's-7', name: '成泰达', brandId: 'brand-ford', brandName: '福特', parkId: '', parkName: '', isFullService: true, monthlyOutput: 118.6, monthlyTarget: 125, intakeCount: 512, solicitationRate: 30.2, renewalRate: 49.8, openComplaints: 0, accidentEnabled: false },
+  { id: 's-8', name: '成致达', brandId: 'brand-ford', brandName: '福特', parkId: '', parkName: '', isFullService: true, monthlyOutput: 109.0, monthlyTarget: 115, intakeCount: 472, solicitationRate: 28.9, renewalRate: 48.5, openComplaints: 1, accidentEnabled: true },
+  { id: 's-9', name: '胶州腾势', brandId: 'brand-denza', brandName: '腾势', parkId: '', parkName: '', isFullService: false, monthlyOutput: 98.5, monthlyTarget: 105, intakeCount: 382, solicitationRate: 31.2, renewalRate: 54.0, openComplaints: 0, accidentEnabled: true },
+  { id: 's-10', name: '成势达', brandId: 'brand-denza', brandName: '腾势', parkId: '', parkName: '', isFullService: false, monthlyOutput: 174.5, monthlyTarget: 170, intakeCount: 681, solicitationRate: 35.6, renewalRate: 59.1, openComplaints: 1, accidentEnabled: true },
+  { id: 's-11', name: '成达腾势', brandId: 'brand-denza', brandName: '腾势', parkId: '', parkName: '', isFullService: false, monthlyOutput: 146.0, monthlyTarget: 150, intakeCount: 540, solicitationRate: 34.0, renewalRate: 56.8, openComplaints: 0, accidentEnabled: true },
+  { id: 's-12', name: '成泽达', brandId: 'brand-tesla', brandName: '特斯拉', parkId: '', parkName: '', isFullService: false, monthlyOutput: 138.2, monthlyTarget: 145, intakeCount: 495, solicitationRate: 30.5, renewalRate: 51.2, openComplaints: 1, accidentEnabled: true },
+  { id: 's-13', name: '成正达', brandId: 'brand-fcb', brandName: '方程豹', parkId: '', parkName: '', isFullService: false, monthlyOutput: 116.8, monthlyTarget: 120, intakeCount: 428, solicitationRate: 32.0, renewalRate: 53.5, openComplaints: 0, accidentEnabled: true },
+  { id: 's-14', name: '成泽/正达', brandId: 'brand-fcb', brandName: '特斯拉/方程豹', parkId: '', parkName: '', isFullService: false, monthlyOutput: 92.4, monthlyTarget: 100, intakeCount: 340, solicitationRate: 29.4, renewalRate: 50.0, openComplaints: 0, accidentEnabled: false },
+  { id: 's-15', name: '成旭达', brandId: 'brand-fcb', brandName: '方程豹', parkId: '', parkName: '', isFullService: false, monthlyOutput: 104.6, monthlyTarget: 110, intakeCount: 396, solicitationRate: 31.1, renewalRate: 52.8, openComplaints: 1, accidentEnabled: true },
+  { id: 's-16', name: '唯圆达', brandId: 'brand-lr', brandName: '路虎', parkId: '', parkName: '', isFullService: true, monthlyOutput: 218.0, monthlyTarget: 220, intakeCount: 526, solicitationRate: 37.2, renewalRate: 61.5, openComplaints: 1, accidentEnabled: true },
+  { id: 's-17', name: '成泓', brandId: 'brand-lr', brandName: '路虎', parkId: '', parkName: '', isFullService: true, monthlyOutput: 134.5, monthlyTarget: 140, intakeCount: 462, solicitationRate: 33.8, renewalRate: 56.2, openComplaints: 0, accidentEnabled: false }
 ]
 
 /** 权限管理设计 V0.1：14 固定角色（演示端聚焦核心代表角色 + 完整清单可切） */
@@ -50,7 +50,7 @@ export const ROLES: RoleDefinition[] = [
     canManageAccount: false,
     canEditTarget: true,
     masking: { phone: 'full', amount: 'full', complaint: 'full' },
-    defaultOrg: { parkId: 'park-1', brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达别克旗舰店' },
+    defaultOrg: { brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达' },
     allowedMenus: ['/workbench', '/dashboard/overview', '/customer', '/repair', '/solicitation', '/renewal', '/accident', '/callback', '/complaint', '/target']
   },
   {
@@ -66,7 +66,7 @@ export const ROLES: RoleDefinition[] = [
     canManageAccount: false,
     canEditTarget: false,
     masking: { phone: 'full', amount: 'full', complaint: 'full' },
-    defaultOrg: { parkId: 'park-1', brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达别克旗舰店' },
+    defaultOrg: { brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达' },
     allowedMenus: ['/workbench', '/customer', '/repair', '/solicitation', '/renewal', '/accident', '/callback', '/complaint']
   },
   {
@@ -82,7 +82,7 @@ export const ROLES: RoleDefinition[] = [
     canManageAccount: false,
     canEditTarget: false,
     masking: { phone: 'full', amount: 'masked', complaint: 'summary' },
-    defaultOrg: { parkId: 'park-1', brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达别克旗舰店' },
+    defaultOrg: { brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达' },
     allowedMenus: ['/workbench', '/customer', '/solicitation']
   },
   {
@@ -98,7 +98,7 @@ export const ROLES: RoleDefinition[] = [
     canManageAccount: false,
     canEditTarget: false,
     masking: { phone: 'full', amount: 'masked', complaint: 'full' },
-    defaultOrg: { parkId: 'park-1', brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达别克旗舰店' },
+    defaultOrg: { brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达' },
     allowedMenus: ['/workbench', '/customer', '/callback', '/complaint', '/ai-call']
   },
   {
@@ -114,7 +114,7 @@ export const ROLES: RoleDefinition[] = [
     canManageAccount: false,
     canEditTarget: false,
     masking: { phone: 'full', amount: 'full', complaint: 'summary' },
-    defaultOrg: { parkId: 'park-1', brandId: 'brand-qnx', storeId: 's-11', displayName: '成达全能修城东店' },
+    defaultOrg: { brandId: 'brand-buick', storeId: 's-2', displayName: '成上达' },
     allowedMenus: ['/workbench', '/repair', '/repair/sa-order', '/customer']
   },
   {
@@ -153,7 +153,7 @@ export const ROLES: RoleDefinition[] = [
     name: '集团管理层',
     terminal: 'feishu',
     scopeType: 'ALL',
-    scopeLabel: '全集团 → 园区 → 品牌 → 门店下钻',
+    scopeLabel: '全集团 → 品牌 → 门店下钻',
     description: '飞书端：查看经营总览与四大专题看板，按授权范围下钻（电话脱敏；工单金额脱敏待确认）',
     canViewOverview: true,
     canImport: false,
@@ -226,7 +226,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: '陈志强',
     phone: '13812345678',
     roles: ['门店负责人'],
-    storeName: '成唯达别克旗舰店',
+    storeName: '成唯达',
     terminal: 'wecom',
     status: 'active',
     pendingTasks: { solicitation: 0, renewal: 0, callback: 0, complaint: 2 }
@@ -236,7 +236,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: '林晓燕',
     phone: '13987654321',
     roles: ['售后内勤', '招揽专员'],
-    storeName: '成唯达别克旗舰店',
+    storeName: '成唯达',
     terminal: 'wecom',
     status: 'active',
     pendingTasks: { solicitation: 28, renewal: 12, callback: 5, complaint: 1 }
@@ -246,7 +246,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: '周伟明',
     phone: '13766554433',
     roles: ['机电SA（全能修）'],
-    storeName: '成达全能修城东店',
+    storeName: '成上达',
     terminal: 'wecom',
     status: 'active',
     pendingTasks: { solicitation: 0, renewal: 0, callback: 0, complaint: 0 }
@@ -256,7 +256,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: '王丽华',
     phone: '13622334455',
     roles: ['续保专员', '客服回访员'],
-    storeName: '成达福特高新店',
+    storeName: '成圆达',
     terminal: 'wecom',
     status: 'active',
     pendingTasks: { solicitation: 0, renewal: 35, callback: 19, complaint: 0 }

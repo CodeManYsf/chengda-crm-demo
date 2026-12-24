@@ -741,7 +741,7 @@ function resetImport() {
 
 function detectSource(storeId: string, fileName: string) {
   const store = STORES.find((s) => s.id === storeId)
-  return detectImportSource(store?.name ?? '', fileName, !!store?.isFullService).name
+  return detectImportSource(store?.name ?? '', fileName, store?.brandName ?? '').name
 }
 
 function onSourceChange(source: string) {

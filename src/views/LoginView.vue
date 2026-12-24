@@ -51,7 +51,7 @@
 
         <div class="brand-foot">
           <span class="caption">CHENGDA GROUP</span>
-          <span class="foot-meta">多园区 · 多品牌统一业务平台</span>
+          <span class="foot-meta">多门店 · 多品牌统一业务平台</span>
         </div>
       </section>
 

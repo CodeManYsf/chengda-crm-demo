@@ -144,7 +144,7 @@ function seed(p: Seed): RepairOrder {
 
 export const REPAIR_ORDERS: RepairOrder[] = [
   seed({
-    id: 'TSQCSD016WRO261207003', storeId: 's-13', sourceSystem: '腾势售后系统', openedAt: '2026-12-07 09:18', status: '已结算', advisor: '刘志远',
+    id: 'TSQCSD016WRO261207003', storeId: 's-10', sourceSystem: '腾势售后系统', openedAt: '2026-12-07 09:18', status: '已结算', advisor: '刘志远',
     vin: 'LGXC76C49R0182934', plate: '鲁B·DJ6927', brand: '腾势', model: 'D9 DM-i 四驱尊荣型', mileage: 21450,
     ownerName: '周明', ownerPhone: '', driverName: '周明', driverPhone: '13969881203',
     repairType: '保养 / 维修', repairSubType: '',
@@ -265,7 +265,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     pending: '开单时间格式无法识别，留空待核'
   }),
   seed({
-    id: 'ARO26122006', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '周伟明',
+    id: 'ARO26122006', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '周伟明',
     vin: 'LSVNV4A41N2061234', plate: '苏A·B3K71', brand: '上汽大众', model: '帕萨特 330TSI 豪华版', mileage: 36100,
     ownerName: '赵丽', ownerPhone: '13611223344', driverName: '赵伟', driverPhone: '13611223355',
     repairType: '保养', repairSubType: '二保', itemSummary: '二保套餐（机油、滤芯、刹车油）',
@@ -274,14 +274,14 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122008', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-08 10:15', status: '在修', advisor: '周伟明',
+    id: 'ARO26122008', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-08 10:15', status: '在修', advisor: '周伟明',
     vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', brand: '上汽大众', model: '途观L 380TSI', mileage: 12800,
     ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
     itemSummary: '前保险杠异响检查',
     pending: '原表车主信息缺失，未以送修人信息代填', batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122010', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
+    id: 'ARO26122010', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
     vin: 'LSVNV4A41N2099321', plate: '鲁B·T8062', brand: '比亚迪', model: '宋PLUS DM-i 冠军版', mileage: 19800,
     ownerName: '沈佳', ownerPhone: '13700876543', driverName: '沈佳', driverPhone: '13700876543',
     repairType: '维修', repairSubType: '',
@@ -291,7 +291,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 3260, settleAmount: 3260, receivable: 3260, received: 3260, batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122012', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
+    id: 'ARO26122012', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
     vin: 'LFV3A28K9N3118760', plate: '鲁B·N6X55', brand: '奥迪', model: 'A6L 45TFSI', mileage: 41800.5,
     ownerName: '张建国', ownerPhone: '13900002222', driverName: '张伟', driverPhone: '13900003333',
     repairType: '维修', repairSubType: '', itemSummary: '发动机故障码诊断、节气门清洗',
@@ -308,7 +308,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 1120, settleAmount: 1120, receivable: 1120, received: 1120, batchId: 'PB-20261215-03'
   }),
   seed({
-    id: 'RO2612010001', storeId: 's-14', sourceSystem: '福特售后系统', openedAt: '2026-12-01 08:18', status: '已结算', advisor: '赵琥',
+    id: 'RO2612010001', storeId: 's-6', sourceSystem: '福特售后系统', openedAt: '2026-12-01 08:18', status: '已结算', advisor: '赵琥',
     vin: 'LVSHFCAF7SH002583', plate: '鲁B·9J917', brand: '长安福特', model: '全新福特探险者 MCA 2.3T', mileage: 3602,
     ownerName: '赵军', ownerPhone: '', driverName: '赵军', driverPhone: '13800001001',
     repairType: '待分类', repairSubType: '一般维修', itemSummary: '加装踏板',
@@ -338,22 +338,22 @@ export const REPAIR_BATCHES: RepairBatch[] = [
     ]
   },
   {
-    id: 'PB-20261221-06', template: '福特 维修业务查询', storeId: 's-14', file: '维修业务查询-20261209.xlsx',
+    id: 'PB-20261221-06', template: '福特 维修业务查询', storeId: 's-6', file: '维修业务查询-20261209.xlsx',
     total: 92, added: 88, updated: 3, dup: 1, pending: 0, time: '2026-12-21 11:10', exceptions: []
   },
   {
-    id: 'PB-20261219-02', template: '全能修开单导出', storeId: 's-11', file: '全能修12月开单明细.xlsx',
+    id: 'PB-20261219-02', template: '全能修开单导出', storeId: 's-2', file: '全能修12月开单明细.xlsx',
     total: 64, added: 50, updated: 11, dup: 2, pending: 1, time: '2026-12-19 10:05',
     exceptions: [
       { row: 19, orderId: 'ARO26122008', vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', field: '车主姓名', reason: '原表车主为空，不用送修人代填' }
     ]
   },
   {
-    id: 'PB-20261217-04', template: '腾势/方程豹 维修业务查询导出', storeId: 's-13', file: '腾势维修业务查询导出_1217.xlsx',
+    id: 'PB-20261217-04', template: '腾势/方程豹 维修业务查询导出', storeId: 's-10', file: '腾势维修业务查询导出_1217.xlsx',
     total: 693, added: 681, updated: 0, dup: 0, pending: 0, merged: 12, time: '2026-12-17 10:20', exceptions: []
   },
   {
-    id: 'PB-20261215-03', template: '别克 DMS 维修业务查询', storeId: 's-2', file: '经开店12月维修明细.xlsx',
+    id: 'PB-20261215-03', template: '别克 DMS 维修业务查询', storeId: 's-2', file: '成上达12月维修明细.xlsx',
     total: 92, added: 80, updated: 10, dup: 1, pending: 1, time: '2026-12-15 17:30',
     exceptions: [{ row: 44, orderId: 'ARO26121511', vin: 'LSGUA84L0NE441902', plate: '苏A·M8310', field: '开单时间', reason: '日期格式无法识别，留空待核', fieldKey: 'openedAt' }]
   }
@@ -367,16 +367,16 @@ export function sourceHasProcess(sourceSystem: string) {
   return sourceSystem.includes('腾势') || sourceSystem.includes('方程豹')
 }
 
-export function detectImportSource(storeName: string, fileName: string, isFullService: boolean) {
+export function detectImportSource(storeName: string, fileName: string, brandName = '') {
   const file = fileName.toLowerCase()
   const byFile = IMPORT_TEMPLATES.find((t) => t.fileHints.some((h) => file.includes(h.toLowerCase())))
   if (byFile) return byFile
-  if (isFullService) return IMPORT_TEMPLATES.find((t) => t.name === '全能修开单导出')!
-  if (storeName.includes('腾势') || storeName.includes('方程豹')) {
+  const hint = `${storeName} ${brandName}`
+  if (hint.includes('腾势') || hint.includes('方程豹')) {
     return IMPORT_TEMPLATES.find((t) => t.name === '腾势/方程豹 维修业务查询导出')!
   }
-  if (storeName.includes('福特')) return IMPORT_TEMPLATES.find((t) => t.name === '福特 维修业务查询')!
-  if (storeName.includes('极氪')) return IMPORT_TEMPLATES.find((t) => t.name === '极氪 服务工单信息表')!
-  if (storeName.includes('特斯拉')) return IMPORT_TEMPLATES.find((t) => t.name === '特斯拉 维修工单')!
+  if (hint.includes('福特')) return IMPORT_TEMPLATES.find((t) => t.name === '福特 维修业务查询')!
+  if (hint.includes('极氪')) return IMPORT_TEMPLATES.find((t) => t.name === '极氪 服务工单信息表')!
+  if (hint.includes('特斯拉')) return IMPORT_TEMPLATES.find((t) => t.name === '特斯拉 维修工单')!
   return IMPORT_TEMPLATES.find((t) => t.name === '别克 DMS 维修业务查询')!
 }

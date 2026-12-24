@@ -10,16 +10,6 @@
 
     <div v-if="auth.authorizedStores.length > 1" class="section-card toolbar">
       <el-select
-        v-if="parks.length > 1"
-        v-model="park"
-        clearable
-        placeholder="全部园区"
-        aria-label="选择园区"
-        @change="brand = store = ''"
-      >
-        <el-option v-for="item in parks" :key="item.parkId" :label="item.parkName" :value="item.parkId" />
-      </el-select>
-      <el-select
         v-if="brands.length > 1"
         v-model="brand"
         clearable
@@ -32,7 +22,7 @@
       <el-select v-model="store" clearable placeholder="全部门店" aria-label="选择门店" class="store-select">
         <el-option v-for="item in options" :key="item.id" :label="item.name" :value="item.id" />
       </el-select>
-      <el-button @click="park = brand = store = ''">重置</el-button>
+      <el-button @click="brand = store = ''">重置</el-button>
     </div>
 
     <MetricStrip :items="metrics" />
@@ -62,7 +52,7 @@
           <div class="store-card-top">
             <div>
               <div class="store-card-name">{{ row.name }}</div>
-              <div class="store-card-meta">{{ row.parkName }} · {{ row.brandName }}</div>
+              <div class="store-card-meta">{{ row.brandName }}</div>
             </div>
             <span class="status" :class="row.openComplaints > 0 ? 'wait' : 'good'">
               客诉 {{ row.openComplaints }}
@@ -98,7 +88,7 @@
             <button class="text-action store-name" @click="openStore(row)">{{ row.name }}</button>
           </template>
         </el-table-column>
-        <el-table-column v-if="!narrow" prop="parkName" label="园区" min-width="136" />
+        <el-table-column v-if="!narrow" prop="brandName" label="品牌" min-width="110" />
         <el-table-column prop="monthlyOutput" align="right" label="产值(万)" sortable min-width="96" />
         <el-table-column prop="monthlyTarget" label="目标(万)" align="right" min-width="96">
           <template #default="{ row }">{{ row.monthlyTarget || '—' }}</template>
@@ -142,15 +132,12 @@ import { useViewport } from '@/layout/useViewport'
 echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 const auth = useAuthStore()
 const { narrow, mobile } = useViewport()
-const park = ref('')
 const brand = ref('')
 const store = ref('')
 const detail = ref<RecordDetail>()
 
-const parks = computed(() => [...new Map(auth.authorizedStores.map((s) => [s.parkId, s])).values()])
-const parkStores = computed(() => auth.authorizedStores.filter((s) => !park.value || park.value === s.parkId))
-const brands = computed(() => [...new Map(parkStores.value.map((s) => [s.brandId, s])).values()])
-const options = computed(() => parkStores.value.filter((s) => !brand.value || brand.value === s.brandId))
+const brands = computed(() => [...new Map(auth.authorizedStores.map((s) => [s.brandId, s])).values()])
+const options = computed(() => auth.authorizedStores.filter((s) => !brand.value || brand.value === s.brandId))
 const stores = computed(() => options.value.filter((s) => !store.value || store.value === s.id))
 
 function rate(value: number, target: number) {
@@ -175,7 +162,6 @@ function openStore(s: StoreNode) {
   detail.value = {
     title: s.name,
     fields: {
-      所属园区: s.parkName,
       品牌: s.brandName,
       售后产值: s.monthlyOutput + ' 万元',
       月度目标: s.monthlyTarget ? s.monthlyTarget + ' 万元' : '未配置',
