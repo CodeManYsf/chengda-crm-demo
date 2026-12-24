@@ -99,7 +99,6 @@ export const IMPORT_TEMPLATES: ImportTemplate[] = [
   { name: '别克 DMS 维修业务查询', sourceSystem: '别克 DMS 2.0', matchedFields: 28, hasProcess: false, fileHints: ['别克', 'dytzsp', 'dytzsp_维修'] },
   { name: '极氪 服务工单信息表', sourceSystem: '极氪售后系统', matchedFields: 27, hasProcess: false, fileHints: ['极氪', '服务工单'] },
   { name: '特斯拉 维修工单', sourceSystem: '特斯拉售后系统', matchedFields: 24, hasProcess: false, fileHints: ['特斯拉', '维修工单_'] },
-  { name: '大众售后维修明细', sourceSystem: '大众售后系统', matchedFields: 26, hasProcess: false, fileHints: ['大众'] },
   { name: '全能修开单导出', sourceSystem: '全能修开单', matchedFields: 24, hasProcess: false, fileHints: ['全能修'] }
 ]
 
@@ -266,20 +265,20 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     pending: '开单时间格式无法识别，留空待核'
   }),
   seed({
-    id: 'ARO26122006', storeId: 's-5', sourceSystem: '大众售后系统', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '王东',
+    id: 'ARO26122006', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '周伟明',
     vin: 'LSVNV4A41N2061234', plate: '苏A·B3K71', brand: '上汽大众', model: '帕萨特 330TSI 豪华版', mileage: 36100,
     ownerName: '赵丽', ownerPhone: '13611223344', driverName: '赵伟', driverPhone: '13611223355',
     repairType: '保养', repairSubType: '二保', itemSummary: '二保套餐（机油、滤芯、刹车油）',
     completed: true, completedAt: '2026-12-06 15:40', settledAt: '2026-12-06 15:55', paidOff: true,
     delivered: true, deliveredAt: '2026-12-06 16:10', settleNo: 'JS2612060002',
-    repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261220-05'
+    repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122008', storeId: 's-5', sourceSystem: '大众售后系统', openedAt: '2026-12-08 10:15', status: '在修', advisor: '王东',
+    id: 'ARO26122008', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-08 10:15', status: '在修', advisor: '周伟明',
     vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', brand: '上汽大众', model: '途观L 380TSI', mileage: 12800,
     ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
     itemSummary: '前保险杠异响检查',
-    pending: '原表车主信息缺失，未以送修人信息代填', batchId: 'PB-20261220-05'
+    pending: '原表车主信息缺失，未以送修人信息代填', batchId: 'PB-20261219-02'
   }),
   seed({
     id: 'ARO26122010', storeId: 's-11', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
@@ -343,15 +342,11 @@ export const REPAIR_BATCHES: RepairBatch[] = [
     total: 92, added: 88, updated: 3, dup: 1, pending: 0, time: '2026-12-21 11:10', exceptions: []
   },
   {
-    id: 'PB-20261220-05', template: '大众售后维修明细', storeId: 's-5', file: '大众城西店12月维修明细.xlsx',
-    total: 74, added: 60, updated: 11, dup: 2, pending: 1, time: '2026-12-20 16:40',
+    id: 'PB-20261219-02', template: '全能修开单导出', storeId: 's-11', file: '全能修12月开单明细.xlsx',
+    total: 64, added: 50, updated: 11, dup: 2, pending: 1, time: '2026-12-19 10:05',
     exceptions: [
       { row: 19, orderId: 'ARO26122008', vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', field: '车主姓名', reason: '原表车主为空，不用送修人代填' }
     ]
-  },
-  {
-    id: 'PB-20261219-02', template: '全能修开单导出', storeId: 's-11', file: '全能修12月开单明细.xlsx',
-    total: 64, added: 50, updated: 12, dup: 2, pending: 0, time: '2026-12-19 10:05', exceptions: []
   },
   {
     id: 'PB-20261217-04', template: '腾势/方程豹 维修业务查询导出', storeId: 's-13', file: '腾势维修业务查询导出_1217.xlsx',
@@ -383,6 +378,5 @@ export function detectImportSource(storeName: string, fileName: string, isFullSe
   if (storeName.includes('福特')) return IMPORT_TEMPLATES.find((t) => t.name === '福特 维修业务查询')!
   if (storeName.includes('极氪')) return IMPORT_TEMPLATES.find((t) => t.name === '极氪 服务工单信息表')!
   if (storeName.includes('特斯拉')) return IMPORT_TEMPLATES.find((t) => t.name === '特斯拉 维修工单')!
-  if (storeName.includes('大众')) return IMPORT_TEMPLATES.find((t) => t.name === '大众售后维修明细')!
   return IMPORT_TEMPLATES.find((t) => t.name === '别克 DMS 维修业务查询')!
 }

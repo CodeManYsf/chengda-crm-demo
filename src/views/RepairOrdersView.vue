@@ -388,7 +388,7 @@
     <el-dialog v-model="exceptionVisible" :title="`异常核对 · ${exceptionBatch?.id ?? ''}`" width="1120px">
       <p class="subtle exception-tip">
         可定位到工单的异常支持在线补填，补填后工单即时生效；无法定位工单的异常需在原表更正后重新导入。
-        改原表重导时，旧表空值是否覆盖已补填字段，仍待确认。
+        改原表重导时，已有字段（含已补填字段）不会被旧表空值覆盖，有差异的有效值按差异更新。
       </p>
       <el-table :data="exceptionBatch?.exceptions ?? []" size="small" border empty-text="本批次无异常" class="exception-table">
         <el-table-column prop="row" label="行号" width="64" />
@@ -913,7 +913,7 @@ function openExceptions(row: RepairBatch) {
   exceptionVisible.value = true
 }
 
-/* 在线补填：仅开放可定位到工单的字段；补填后工单即时生效。旧表空值是否覆盖补填结果仍待确认 */
+/* 在线补填：仅开放可定位到工单的字段；补填后工单即时生效。重导时不覆盖已有字段，有差异的有效值按差异更新 */
 const FILL_RULES: Record<FillFieldKey, { label: string; hint: string; test: (v: string) => boolean }> = {
   vin: { label: 'VIN', hint: '17 位 VIN 车架号', test: (v) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(v) },
   ownerPhone: { label: '车主联系电话', hint: '11 位手机号', test: (v) => /^1\d{10}$/.test(v) },
