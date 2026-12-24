@@ -32,7 +32,7 @@
           <el-button @click="resetFilters">重置</el-button>
         </div>
 
-        <el-table :data="pagedVehicles" row-key="id" empty-text="当前条件下没有车主车辆记录">
+        <el-table :data="pagedVehicles" row-key="id" class="vehicle-table" empty-text="当前条件下没有车主车辆记录">
           <el-table-column label="车牌号" min-width="118">
             <template #default="{ row }">
               <button class="text-action" @click="openDetail(row)">{{ row.plate || '—' }}</button>
@@ -54,15 +54,15 @@
               <span class="mono">{{ row.vin || '—' }}</span>
             </template>
           </el-table-column>
-          <el-table-column v-if="!narrow" label="最新里程" align="right" min-width="104">
+          <el-table-column v-if="!narrow" label="最新里程" align="right" min-width="122">
             <template #default="{ row }">
               {{ row.mileage != null ? `${row.mileage.toLocaleString('zh-CN')} km` : '—' }}
             </template>
           </el-table-column>
-          <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="106">
+          <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="112">
             <template #default="{ row }">{{ row.lastVisitDate || '—' }}</template>
           </el-table-column>
-          <el-table-column v-if="!narrow" label="最近接待 SA" min-width="96">
+          <el-table-column v-if="!narrow" label="最近接待 SA" min-width="112">
             <template #default="{ row }">{{ row.lastAdvisor || '—' }}</template>
           </el-table-column>
           <el-table-column v-if="!narrow" label="最近服务门店" min-width="120" show-overflow-tooltip>
@@ -771,6 +771,12 @@ const watermarkStyle = computed(() => {
 
 .toolbar .store-select {
   width: 170px;
+}
+
+/* 列表单行显示：数值、日期、表头不换行，长文本（品牌车型）由 tooltip 截断 */
+.vehicle-table :deep(th .cell),
+.vehicle-table :deep(td .cell) {
+  white-space: nowrap;
 }
 
 .mono {
