@@ -1,3 +1,5 @@
+import { REAL_REPAIR_ORDERS } from './realSeedData'
+
 export interface RepairProcess {
   no: string
   item: string
@@ -99,263 +101,49 @@ export const IMPORT_TEMPLATES: ImportTemplate[] = [
   { name: '别克 DMS 维修业务查询', sourceSystem: '别克 DMS 2.0', matchedFields: 28, hasProcess: false, fileHints: ['别克', 'dytzsp', 'dytzsp_维修'] },
   { name: '极氪 服务工单信息表', sourceSystem: '极氪售后系统', matchedFields: 27, hasProcess: false, fileHints: ['极氪', '服务工单'] },
   { name: '特斯拉 维修工单', sourceSystem: '特斯拉售后系统', matchedFields: 24, hasProcess: false, fileHints: ['特斯拉', '维修工单_'] },
+  { name: '捷豹路虎 维修估价信息', sourceSystem: '捷豹路虎 维修估价', matchedFields: 18, hasProcess: false, fileHints: ['路虎', '捷豹', '唯圆达', '维修估价'] },
   { name: '全能修开单导出', sourceSystem: '全能修开单', matchedFields: 24, hasProcess: false, fileHints: ['全能修'] }
 ]
 
 export const IMPORT_TEMPLATE_NAMES = IMPORT_TEMPLATES.map((t) => t.name)
 
-const DEFAULTS = {
-  sourceSystem: '别克 DMS 2.0',
-  batchId: 'PB-20261222-01',
-  pending: null,
-  vin: null,
-  mileage: null,
-  driverName: '',
-  driverPhone: '',
-  repairSubType: '',
-  itemSummary: '',
-  processes: [] as RepairProcess[],
-  completed: null,
-  completedAt: null,
-  settledAt: null,
-  paidOff: null,
-  delivered: null,
-  deliveredAt: null,
-  settleNo: null,
-  settleObject: '自费维修',
-  repairAmount: null,
-  settleAmount: null,
-  receivable: null,
-  received: null,
-  actualTotal: null,
-  extraFields: [] as RepairExtraField[]
-}
-
-type Seed = Pick<
-  RepairOrder,
-  'id' | 'storeId' | 'openedAt' | 'status' | 'plate' | 'brand' | 'model' | 'advisor' | 'ownerName' | 'ownerPhone' | 'repairType'
-> &
-  Partial<RepairOrder>
-
-function seed(p: Seed): RepairOrder {
-  // 车主与送修人分别保存：未提供送修人时留空，不用车主代填
-  return { ...DEFAULTS, ...p } as RepairOrder
-}
-
-export const REPAIR_ORDERS: RepairOrder[] = [
-  seed({
-    id: 'TSQCSD016WRO261207003', storeId: 's-10', sourceSystem: '腾势售后系统', openedAt: '2026-12-07 09:18', status: '已结算', advisor: '刘志远',
-    vin: 'LGXC76C49R0182934', plate: '鲁B·DJ6927', brand: '腾势', model: 'D9 DM-i 四驱尊荣型', mileage: 21450,
-    ownerName: '周明', ownerPhone: '', driverName: '周明', driverPhone: '13969881203',
-    repairType: '保养 / 维修', repairSubType: '',
-    itemSummary: '常规保养（自费维修）、一般维修（免费索赔）',
-    processes: [
-      {
-        no: 'TSQCSD016WRO26120700301',
-        item: '常规保养',
-        repairType: '常规保养',
-        settleObject: '自费维修',
-        status: '已结算',
-        completed: true,
-        settleNo: 'TSQCSD016WST2612070001',
-        repairAmount: 160,
-        received: 160,
-        settledAt: '2026-12-07 16:24',
-        technician: '钟博然'
-      },
-      {
-        no: 'TSQCSD016WRO26120700302',
-        item: '一般维修',
-        repairType: '一般维修',
-        settleObject: '免费索赔',
-        status: '已结算',
-        completed: true,
-        settleNo: 'TSQCSD016WST2612070002',
-        repairAmount: 318.5,
-        received: 318.5,
-        settledAt: '2026-12-07 12:32',
-        technician: '钟博然'
-      }
-    ],
-    completed: true, completedAt: null, settledAt: '2026-12-07 16:24', paidOff: true,
-    settleNo: '见工序结算单', settleObject: '多结算对象（见工序）',
-    batchId: 'PB-20261217-04',
-    extraFields: [
-      { label: '服务店代码', value: 'TSQCSD016W' },
-      { label: '进厂电里程', value: '21450' },
-      { label: '进厂油里程', value: '0' },
-      { label: '交车状态（原值）', value: '否' },
-      { label: '顾客姓名（原列）', value: '周明' }
-    ]
-  }),
-  seed({
-    id: 'ARO26122018', storeId: 's-1', openedAt: '2026-12-18 08:40', status: '在修', advisor: '李世通',
-    vin: 'LSGUA84L0NE800412', plate: '鲁B·37D12', brand: '别克', model: 'GL8 ES 陆尊', mileage: 33000.5,
-    ownerName: '徐佳', ownerPhone: '13805551234', driverName: '刘伟', driverPhone: '13805557777',
-    repairType: '保养', repairSubType: '首保', itemSummary: '首保套餐',
-    repairAmount: 690, batchId: 'PB-20261222-01',
-    extraFields: [
-      { label: '工单类型（原值）', value: '保养' },
-      { label: '维修类型（原值）', value: '首保' },
-      { label: '保险公司', value: '客户自费' }
-    ]
-  }),
-  seed({
-    id: 'ARO26122001', storeId: 's-1', openedAt: '2026-12-01 09:12', status: '已交车', advisor: '李世通',
-    vin: 'LSGUA84L0NE126973', plate: '鲁B·Y2233', brand: '别克', model: 'GL8 ES GT', mileage: 23560.5,
-    ownerName: '王海涛', ownerPhone: '13851990011', driverName: '王海涛', driverPhone: '13851990011',
-    repairType: '保养', repairSubType: '常规保养',
-    itemSummary: '机油及滤芯更换、空气滤芯更换',
-    completed: true, completedAt: '2026-12-01 16:30', settledAt: '2026-12-01 16:40', paidOff: true,
-    delivered: true, deliveredAt: '2026-12-01 17:05', settleNo: 'JS2612010001',
-    repairAmount: 1280, settleAmount: 1280, receivable: 1280, received: 1280, batchId: 'PB-20261222-01',
-    extraFields: [
-      { label: '工单类型（原值）', value: '保养' },
-      { label: '维修类型（原值）', value: '常规保养' },
-      { label: '结清日期', value: '2026-12-01 16:42' },
-      { label: '预估金额', value: '1280' }
-    ]
-  }),
-  seed({
-    id: 'ARO26122002', storeId: 's-1', openedAt: '2026-12-03 10:40', status: '在修', advisor: '高磊',
-    vin: 'LSGBS84L0NE302623', plate: '鲁B·8BQ623', brand: '别克', model: '全新一代君越 LUXURY', mileage: 41200,
-    ownerName: '刘洋', ownerPhone: '13953121678', driverName: '刘小军', driverPhone: '13626680392',
-    repairType: '事故', repairSubType: '事故车维修', itemSummary: '右前门钣金及喷漆',
-    settleObject: '保险理赔', repairAmount: 8600, batchId: 'PB-20261222-01',
-    extraFields: [
-      { label: '工单类型（原值）', value: '事故' },
-      { label: '维修类型（原值）', value: '事故车（保险无送修）' },
-      { label: '保险公司', value: '平安保险公司' },
-      { label: '预估金额', value: '9000' }
-    ]
-  }),
-  seed({
-    id: 'ARO26122003', storeId: 's-1', openedAt: '2026-12-04 14:08', status: '待结算', advisor: '朱成霖',
-    vin: null, plate: '鲁B·75L15', brand: '别克', model: 'ES GT', mileage: 15700,
-    ownerName: '李晓', ownerPhone: '13780986214', driverName: '李晓', driverPhone: '',
-    repairType: '维修', repairSubType: '小修',
-    itemSummary: '前制动片更换',
-    completed: true, completedAt: '2026-12-05 11:20', repairAmount: 1950,
-    pending: 'VIN 缺失，无法关联车辆，保留工单待核', batchId: 'PB-20261222-01'
-  }),
-  seed({
-    id: 'ARO26122019', storeId: 's-1', openedAt: '2026-12-19 09:05', status: '在修', advisor: '李世通',
-    vin: 'LSGPC54L0NE610228', plate: '鲁B·56K82', brand: '别克', model: '昂科威 PLUS', mileage: 18600,
-    ownerName: '周倩', ownerPhone: '', driverName: '周倩', driverPhone: '13700001111',
-    repairType: '维修', repairSubType: '小修', itemSummary: '空调不制冷检查',
-    repairAmount: 420, batchId: 'PB-20261222-01',
-    pending: '原表车主联系电话缺失，未以送修人电话代填'
-  }),
-  seed({
-    id: 'ARO26122005', storeId: 's-2', openedAt: '2026-12-05 08:55', status: '已结算', advisor: '张晓峰',
-    vin: 'LSGUA84L0NE555120', plate: '苏A·D7H21', brand: '别克', model: 'GL8 陆尊 豪华版', mileage: 58300,
-    ownerName: '陈建国', ownerPhone: '13337778899', driverName: '陈建国', driverPhone: '13337778899',
-    repairType: '保修', repairSubType: '质保内维修',
-    itemSummary: '转向助力故障检修',
-    completed: true, completedAt: '2026-12-05 15:10', settledAt: '2026-12-05 15:30', paidOff: true,
-    settleNo: 'JS2612050006', settleObject: '免费索赔', repairAmount: 2380, settleAmount: 2380,
-    receivable: 2380, received: 2380, batchId: 'PB-20261215-03'
-  }),
-  seed({
-    id: 'ARO26121511', storeId: 's-2', openedAt: '', status: '在修', advisor: '张晓峰',
-    vin: 'LSGUA84L0NE441902', plate: '苏A·M8310', brand: '别克', model: '英朗', mileage: 27400,
-    ownerName: '孙浩', ownerPhone: '13622223333', driverName: '孙浩', driverPhone: '13622223333',
-    repairType: '保养', repairSubType: '常规保养', itemSummary: '常规保养',
-    repairAmount: 560, batchId: 'PB-20261215-03',
-    pending: '开单时间格式无法识别，留空待核'
-  }),
-  seed({
-    id: 'ARO26122006', storeId: 's-6', sourceSystem: '福特 维修业务查询', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '赵琥',
-    vin: 'LVSHFCFC1PH725612', plate: '鲁U·5369U', brand: '长安福特', model: '锐界L', mileage: 36100,
-    ownerName: '赵丽', ownerPhone: '13611223344', driverName: '赵伟', driverPhone: '13611223355',
-    repairType: '保养', repairSubType: '二保', itemSummary: '二保套餐（机油、滤芯、刹车油）',
-    completed: true, completedAt: '2026-12-06 15:40', settledAt: '2026-12-06 15:55', paidOff: true,
-    delivered: true, deliveredAt: '2026-12-06 16:10', settleNo: 'JS2612060002',
-    repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261219-02'
-  }),
-  seed({
-    id: 'ARO26122008', storeId: 's-6', sourceSystem: '福特 维修业务查询', openedAt: '2026-12-08 10:15', status: '在修', advisor: '陈晓',
-    vin: 'LVSHJCAL7FE286339', plate: '鲁B·195YF', brand: '长安福特', model: '翼虎 15款 1.5AT', mileage: 12800,
-    ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
-    itemSummary: '前保险杠异响检查',
-    pending: '原表车主信息缺失，未以送修人信息代填', batchId: 'PB-20261219-02'
-  }),
-  seed({
-    id: 'ARO26122010', storeId: 's-2', sourceSystem: '别克 DMS 维修业务查询', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
-    vin: 'LSGKE54H9HW165503', plate: '鲁P·872UE', brand: '别克', model: '全新英朗 VALUE', mileage: 19800,
-    ownerName: '沈佳', ownerPhone: '13700876543', driverName: '沈佳', driverPhone: '13700876543',
-    repairType: '维修', repairSubType: '',
-    itemSummary: '刹车片更换、轮胎更换 ×4',
-    completed: true, completedAt: '2026-12-10 16:00', settledAt: '2026-12-10 16:25', paidOff: true,
-    delivered: true, deliveredAt: '2026-12-10 16:40', settleNo: 'JS2612100001',
-    repairAmount: 3260, settleAmount: 3260, receivable: 3260, received: 3260, batchId: 'PB-20261219-02'
-  }),
-  seed({
-    id: 'ARO26122012', storeId: 's-12', sourceSystem: '特斯拉 维修工单', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
-    vin: 'LRWYGCFS0NC449996', plate: '鲁BA·88900', brand: '特斯拉', model: 'Model Y Rear-Wheel Drive', mileage: 41800.5,
-    ownerName: '张建国', ownerPhone: '13900002222', driverName: '张伟', driverPhone: '13900003333',
-    repairType: '维修', repairSubType: '', itemSummary: '发动机故障码诊断、节气门清洗',
-    repairAmount: 1580, batchId: 'PB-20261219-02'
-  }),
-  seed({
-    id: 'ARO26122015', storeId: 's-2', openedAt: '2026-12-15 11:20', status: '已交车', advisor: '张晓峰',
-    vin: 'LSGUA84L0NE777001', plate: '苏A·K2L09', brand: '别克', model: '昂科威 PLUS 25T', mileage: 6200,
-    ownerName: '马云飞', ownerPhone: '13512345678', driverName: '马云飞', driverPhone: '13512345678',
-    repairType: '索赔', repairSubType: '厂家索赔',
-    itemSummary: '车门玻璃升降器更换',
-    completed: true, completedAt: '2026-12-15 15:00', settledAt: '2026-12-16 09:10', paidOff: true,
-    delivered: true, deliveredAt: '2026-12-16 10:00', settleNo: 'JS2612150009', settleObject: '免费索赔',
-    repairAmount: 1120, settleAmount: 1120, receivable: 1120, received: 1120, batchId: 'PB-20261215-03'
-  }),
-  seed({
-    id: 'RO2612010001', storeId: 's-6', sourceSystem: '福特 维修业务查询', openedAt: '2026-12-01 08:18', status: '已结算', advisor: '赵琥',
-    vin: 'LVSHFCAF7SH002583', plate: '鲁B·9J917', brand: '长安福特', model: '全新福特探险者 MCA 2.3T', mileage: 3602,
-    ownerName: '赵军', ownerPhone: '', driverName: '赵军', driverPhone: '13800001001',
-    repairType: '待分类', repairSubType: '一般维修', itemSummary: '加装踏板',
-    completed: true, completedAt: '2026-12-01 10:59', settledAt: '2026-12-01 11:00', paidOff: false,
-    delivered: false, settleNo: null, settleObject: '自费维修',
-    repairAmount: 3604, settleAmount: null, receivable: 3604, received: 3604, actualTotal: 3604,
-    batchId: 'PB-20261221-06',
-    extraFields: [
-      { label: '环检单号', value: 'HJ2612010002' },
-      { label: '厂牌（原值）', value: '长安福特' },
-      { label: '维修类型（原值）', value: '一般维修' },
-      { label: '交车标识（原值）', value: '未交车' },
-      { label: '应收维修总费用', value: '3604' },
-      { label: '维修技师', value: '徐希文' }
-    ]
-  })
-]
+export const REPAIR_ORDERS: RepairOrder[] = REAL_REPAIR_ORDERS
 
 export const REPAIR_BATCHES: RepairBatch[] = [
   {
-    id: 'PB-20261222-01', template: '别克 DMS 维修业务查询', storeId: 's-1', file: '12月维修业务查询_别克.xlsx',
-    total: 186, added: 152, updated: 27, dup: 4, pending: 3, time: '2026-12-22 14:20',
+    id: 'IMP-BUICK-1208', template: '别克 DMS 维修业务查询', storeId: 's-1', file: '2101400_dytzsp_维修业务查询 - 2026-12-08T152625.363.xlsx',
+    total: 1182, added: 10, updated: 0, dup: 0, pending: 0, time: '2026-12-08 15:26', exceptions: []
+  },
+  {
+    id: 'IMP-FORD-1209', template: '福特 维修业务查询', storeId: 's-6', file: '维修业务查询-20261209-103454.xlsx',
+    total: 459, added: 10, updated: 0, dup: 0, pending: 0, time: '2026-12-09 10:34', exceptions: []
+  },
+  {
+    id: 'IMP-ZEEKR-1208', template: '极氪 服务工单信息表', storeId: 's-17', file: '服务工单信息表-20261208171129_1796721104.xlsx',
+    total: 2220, added: 10, updated: 0, dup: 0, pending: 0, time: '2026-12-08 17:11', exceptions: []
+  },
+  {
+    id: 'IMP-TESLA-1209', template: '特斯拉 维修工单', storeId: 's-12', file: '维修工单_2026-12-01_2026-12-09.xlsx',
+    total: 2, added: 2, updated: 0, dup: 0, pending: 0, time: '2026-12-09 16:00', exceptions: []
+  },
+  {
+    id: 'IMP-TESLA-11CSV', template: '特斯拉 维修工单', storeId: 's-12', file: '维修工单_2026-11-01_2026-11-30.csv',
+    total: 183, added: 8, updated: 0, dup: 0, pending: 8, time: '2026-12-01 09:00',
     exceptions: [
-      { row: 8, orderId: 'ARO26122003', vin: null, plate: '鲁B·75L15', field: 'VIN 车架号', reason: '缺失，关联车辆待核', fieldKey: 'vin' },
-      { row: 16, orderId: 'ARO26122019', vin: 'LSGPC54L0NE610228', plate: '鲁B·56K82', field: '车主联系电话', reason: '原表为空，不用送修人电话代填', fieldKey: 'ownerPhone' },
-      { row: 21, orderId: null, vin: 'LSGUA84L0NE800412', plate: '鲁B·37D12', field: '所属门店', reason: '服务店码未匹配，暂存待核' }
+      { row: 1, orderId: 'SV192E0D10', vin: null, plate: '', field: 'VIN / 车牌 / 开单时间', reason: '11月CSV原表无VIN与车牌，且时间被Excel截断为 mm:ss.0' }
     ]
   },
   {
-    id: 'PB-20261221-06', template: '福特 维修业务查询', storeId: 's-6', file: '维修业务查询-20261209.xlsx',
-    total: 92, added: 88, updated: 3, dup: 1, pending: 0, time: '2026-12-21 11:10', exceptions: []
+    id: 'IMP-DENZA-1217', template: '腾势/方程豹 维修业务查询导出', storeId: 's-10', file: '腾势维修业务查询导出__20261217_101542234_92986.xlsx',
+    total: 693, added: 10, updated: 0, dup: 0, pending: 0, merged: 10, time: '2026-12-17 10:15', exceptions: []
   },
   {
-    id: 'PB-20261219-02', template: '全能修开单导出', storeId: 's-2', file: '全能修12月开单明细.xlsx',
-    total: 64, added: 50, updated: 11, dup: 2, pending: 1, time: '2026-12-19 10:05',
-    exceptions: [
-      { row: 19, orderId: 'ARO26122008', vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', field: '车主姓名', reason: '原表车主为空，不用送修人代填' }
-    ]
+    id: 'IMP-FCB-1217', template: '腾势/方程豹 维修业务查询导出', storeId: 's-15', file: '方程豹维修业务查询导出__20261217_101254327_80036(1).xlsx',
+    total: 609, added: 10, updated: 0, dup: 0, pending: 0, merged: 10, time: '2026-12-17 10:12', exceptions: []
   },
   {
-    id: 'PB-20261217-04', template: '腾势/方程豹 维修业务查询导出', storeId: 's-10', file: '腾势维修业务查询导出_1217.xlsx',
-    total: 693, added: 681, updated: 0, dup: 0, pending: 0, merged: 12, time: '2026-12-17 10:20', exceptions: []
-  },
-  {
-    id: 'PB-20261215-03', template: '别克 DMS 维修业务查询', storeId: 's-2', file: '成上达12月维修明细.xlsx',
-    total: 92, added: 80, updated: 10, dup: 1, pending: 1, time: '2026-12-15 17:30',
-    exceptions: [{ row: 44, orderId: 'ARO26121511', vin: 'LSGUA84L0NE441902', plate: '苏A·M8310', field: '开单时间', reason: '日期格式无法识别，留空待核', fieldKey: 'openedAt' }]
+    id: 'IMP-JLR-11', template: '捷豹路虎 维修估价信息', storeId: 's-16', file: '唯圆达-维修估价信息.xlsx',
+    total: 1519, added: 10, updated: 0, dup: 0, pending: 0, time: '2026-11-30 18:00', exceptions: []
   }
 ]
 
@@ -378,5 +166,6 @@ export function detectImportSource(storeName: string, fileName: string, brandNam
   if (hint.includes('福特')) return IMPORT_TEMPLATES.find((t) => t.name === '福特 维修业务查询')!
   if (hint.includes('极氪')) return IMPORT_TEMPLATES.find((t) => t.name === '极氪 服务工单信息表')!
   if (hint.includes('特斯拉')) return IMPORT_TEMPLATES.find((t) => t.name === '特斯拉 维修工单')!
+  if (hint.includes('路虎') || hint.includes('捷豹')) return IMPORT_TEMPLATES.find((t) => t.name === '捷豹路虎 维修估价信息')!
   return IMPORT_TEMPLATES.find((t) => t.name === '别克 DMS 维修业务查询')!
 }

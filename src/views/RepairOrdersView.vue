@@ -439,13 +439,14 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, type UploadFile, type UploadFiles } from 'element-plus'
+import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
+import { useCrmDataStore } from '@/stores/crmData'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
 import {
   IMPORT_TEMPLATE_NAMES,
   REPAIR_BATCHES,
-  REPAIR_ORDERS,
   detectImportSource,
   findImportTemplate,
   sourceHasProcess,
@@ -457,11 +458,12 @@ import {
 import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
+const crmData = useCrmDataStore()
+const { repairOrders: orders } = storeToRefs(crmData)
 const route = useRoute()
 const { mobile } = useViewport()
 
 const tab = ref(route.query.tab === 'batches' ? 'batches' : 'orders')
-const orders = ref<RepairOrder[]>([...REPAIR_ORDERS])
 const batches = ref<RepairBatch[]>([...REPAIR_BATCHES])
 
 /* ---------- 数据范围 ---------- */
@@ -489,7 +491,7 @@ function hasMixedSettleObjects(o: RepairOrder) {
 
 /* ---------- 查询与分页 ---------- */
 const timeType = ref<'openedAt' | 'settledAt' | 'deliveredAt'>('openedAt')
-const range = ref<string[] | null>(['2026-12-01', '2026-12-23'])
+const range = ref<string[] | null>(null)
 const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const storeId = ref('')
 const status = ref('')
@@ -551,7 +553,7 @@ watch([timeType, range, keyword, storeId, status, sourceSystem, brand, repairTyp
 
 function resetFilters() {
   timeType.value = 'openedAt'
-  range.value = ['2026-12-01', '2026-12-23']
+  range.value = null
   keyword.value = ''
   storeId.value = ''
   status.value = ''

@@ -361,22 +361,25 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { useCrmDataStore } from '@/stores/crmData'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
-import { REPAIR_ORDERS } from '@/mock/repair'
-import { VEHICLE_RECORDS, type VehicleRecord } from '@/mock/customer'
+import type { VehicleRecord } from '@/mock/customer'
 import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
+const crmData = useCrmDataStore()
+const { vehicles: records, repairOrders } = storeToRefs(crmData)
+const route = useRoute()
 const router = useRouter()
 const { narrow, mobile } = useViewport()
 
 type PageMode = 'list' | 'detail' | 'create' | 'edit'
 const mode = ref<PageMode>('list')
-const records = ref<VehicleRecord[]>([...VEHICLE_RECORDS])
 
 /* ---------- 授权范围 ---------- */
 const scopeIds = computed(() => new Set(auth.authorizedStores.map((s) => s.id)))
@@ -387,15 +390,16 @@ function storeName(id: string) {
 }
 
 function relatedOrders(record: VehicleRecord) {
-  return REPAIR_ORDERS.filter((o) => {
+  return repairOrders.value.filter((o) => {
     if (!scopeIds.value.has(o.storeId)) return false
     if (record.vin && o.vin) return o.vin === record.vin
+    if (record.plate && o.plate && record.plate === o.plate) return true
     return o.id === record.latestOrderId
   })
 }
 
 /* ---------- 筛选 ---------- */
-const keyword = ref('')
+const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const storeId = ref('')
 const brand = ref('')
 
@@ -426,6 +430,16 @@ const pagedVehicles = computed(() => {
 watch([keyword, storeId, brand], () => {
   allPage.value = 1
 })
+
+watch(
+  () => route.query.q,
+  (q) => {
+    if (typeof q === 'string' && q) {
+      keyword.value = q
+      mode.value = 'list'
+    }
+  }
+)
 
 function resetFilters() {
   keyword.value = ''

@@ -51,7 +51,7 @@ export const ROLES: RoleDefinition[] = [
     canEditTarget: true,
     masking: { phone: 'full', amount: 'full', complaint: 'full' },
     defaultOrg: { brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达' },
-    allowedMenus: ['/workbench', '/dashboard/overview', '/customer', '/repair', '/solicitation', '/renewal', '/accident', '/callback', '/complaint', '/target']
+    allowedMenus: ['/workbench', '/dashboard/overview', '/customer', '/repair', '/repair/sa-order', '/solicitation', '/renewal', '/accident', '/callback', '/complaint', '/target']
   },
   {
     code: 'AFTER_SALES_CLERK',
@@ -67,7 +67,7 @@ export const ROLES: RoleDefinition[] = [
     canEditTarget: false,
     masking: { phone: 'full', amount: 'full', complaint: 'full' },
     defaultOrg: { brandId: 'brand-buick', storeId: 's-1', displayName: '成唯达' },
-    allowedMenus: ['/workbench', '/customer', '/repair', '/solicitation', '/renewal', '/accident', '/callback', '/complaint']
+    allowedMenus: ['/workbench', '/customer', '/repair', '/repair/sa-order', '/solicitation', '/renewal', '/accident', '/callback', '/complaint']
   },
   {
     code: 'SOLICITATION_SPECIALIST',
