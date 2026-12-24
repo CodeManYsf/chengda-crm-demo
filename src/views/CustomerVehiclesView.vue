@@ -480,7 +480,7 @@ const brand = ref('')
 const relationStatus = ref<RelationStatus | ''>('')
 
 const brandOptions = computed(() => [...new Set(scopedRecords.value.map((r) => r.brand))].sort())
-const allBrandCandidates = ['别克', '福特', '极氪', '捷豹', '路虎', '腾势', '方程豹', '特斯拉', '上汽大众', '比亚迪', '奥迪']
+const allBrandCandidates = ['别克', '福特', '极氪', '捷豹', '路虎', '腾势', '方程豹', '特斯拉']
 
 const allPage = ref(1)
 const allPageSize = ref(10)
