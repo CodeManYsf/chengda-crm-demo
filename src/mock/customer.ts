@@ -1,40 +1,33 @@
-export type RelationStatus = '已核实' | '待核'
-
 export interface VehicleRecord {
   id: string
-  // 车主信息（字段清单：车主姓名、车主联系电话；缺失留空，不用送修人代填）
-  ownerName: string | null
-  ownerPhone: string | null
-  // 车辆信息（字段清单：VIN车架号、车牌号、车辆品牌、车系、车型）
-  vin: string | null
+  // 车辆核心信息（字段清单 R20–R24 + 维修原表高频字段）
   plate: string
+  vin: string | null
   brand: string
   series: string | null
   model: string
-  // 扩展基础信息（参考 DMS 2.0 车辆详情，原表无则留空）
+  engineNo: string | null
+  purchaseDate: string | null
+  mileage: number | null
   modelYear: string | null
   color: string | null
-  mileage: number | null
-  firstVisitDate: string | null
-  // 人车关系（字段清单：人车关系状态 + 待核原因）
-  relationStatus: RelationStatus
-  pendingReason: string | null
-  // 维修来源（字段清单：来源系统、服务门店、维修工单号）
-  sourceSystem: string
+  // 车主与送修人信息（字段清单 R18–R19、R42–R43；两者严格分开）
+  ownerName: string | null
+  ownerPhone: string | null
+  ownerType: string | null
+  driverName: string | null
+  driverPhone: string | null
+  // 维保与保险信息（来自维修原表，无值留空）
   serviceStoreId: string
-  latestOrderId: string
-  // 补充信息
-  lastVisitDate: string | null
   lastAdvisor: string | null
-  nextMaintenanceDate: string | null
-  nextMaintenanceMileage: number | null
+  lastVisitDate: string | null
+  firstVisitDate: string | null
   insuranceCompany: string | null
   insuranceEndDate: string | null
   remark: string | null
-  // 送修人信息（与车主严格独立保存）
-  driverName: string | null
-  driverGender: '男' | '女' | null
-  driverPhone: string | null
+  // 来源追溯（字段清单 R26–R28）
+  sourceSystem: string
+  latestOrderId: string
 }
 
 export const VEHICLE_RECORDS: VehicleRecord[] = [
@@ -48,23 +41,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: 'GL8 陆尊燃油版',
     model: 'GL8 ES GT',
     modelYear: '2025',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '皓白',
     mileage: 23560.5,
     firstVisitDate: '2025-03-14',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '别克 DMS 2.0',
     serviceStoreId: 's-1',
     latestOrderId: 'ARO26122001',
     lastVisitDate: '2026-12-01',
     lastAdvisor: '李世通',
-    nextMaintenanceDate: '2027-06-01',
-    nextMaintenanceMileage: 31060,
     insuranceCompany: '中国人保',
     insuranceEndDate: '2027-03-12',
     remark: '常规保养客户，偏好周末上午到店',
     driverName: '王海涛',
-    driverGender: '男',
     driverPhone: '13851990011'
   },
   {
@@ -77,23 +68,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: 'GL8 陆尊燃油版',
     model: 'GL8 ES 陆尊',
     modelYear: '2026',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '珍珠白',
     mileage: 33000.5,
     firstVisitDate: '2026-02-19',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '别克 DMS 2.0',
     serviceStoreId: 's-1',
     latestOrderId: 'ARO26122018',
     lastVisitDate: '2026-12-18',
     lastAdvisor: '李世通',
-    nextMaintenanceDate: '2027-06-18',
-    nextMaintenanceMileage: 40500,
     insuranceCompany: '平安产险',
     insuranceEndDate: '2027-02-18',
     remark: null,
     driverName: '刘伟',
-    driverGender: '男',
     driverPhone: '13805557777'
   },
   {
@@ -106,23 +95,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: '君越',
     model: '全新一代君越 LUXURY',
     modelYear: '2024',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '曜石黑',
     mileage: 41200,
     firstVisitDate: '2024-09-08',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '别克 DMS 2.0',
     serviceStoreId: 's-1',
     latestOrderId: 'ARO26122002',
     lastVisitDate: '2026-12-03',
     lastAdvisor: '高磊',
-    nextMaintenanceDate: '2027-04-03',
-    nextMaintenanceMileage: 48700,
     insuranceCompany: '太平洋保险',
     insuranceEndDate: '2027-09-05',
     remark: '本次事故车理赔，右前门钣喷在修',
     driverName: '刘小军',
-    driverGender: '男',
     driverPhone: '13626680392'
   },
   {
@@ -135,23 +122,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: null,
     model: 'ES GT',
     modelYear: null,
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: null,
     mileage: 15700,
     firstVisitDate: '2026-12-04',
-    relationStatus: '待核',
-    pendingReason: 'VIN 车架号缺失，无法唯一关联车辆主档，需更正维修原表后重导',
     sourceSystem: '别克 DMS 2.0',
     serviceStoreId: 's-1',
     latestOrderId: 'ARO26122003',
     lastVisitDate: '2026-12-04',
     lastAdvisor: '朱成霖',
-    nextMaintenanceDate: null,
-    nextMaintenanceMileage: null,
     insuranceCompany: null,
     insuranceEndDate: null,
     remark: null,
     driverName: '李晓',
-    driverGender: '女',
     driverPhone: '13780986214'
   },
   {
@@ -164,23 +149,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: 'GL8 陆尊',
     model: 'GL8 陆尊 豪华版',
     modelYear: '2023',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '水星银',
     mileage: 58300,
     firstVisitDate: '2023-11-22',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '别克 DMS 2.0',
     serviceStoreId: 's-2',
     latestOrderId: 'ARO26122005',
     lastVisitDate: '2026-12-05',
     lastAdvisor: '张晓峰',
-    nextMaintenanceDate: '2027-06-05',
-    nextMaintenanceMileage: 65800,
     insuranceCompany: '中国人保',
     insuranceEndDate: '2027-11-20',
     remark: null,
     driverName: '陈建国',
-    driverGender: '男',
     driverPhone: '13337778899'
   },
   {
@@ -193,23 +176,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: '锐界L',
     model: '锐界L',
     modelYear: '2024',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '玄武黑',
     mileage: 36100,
     firstVisitDate: '2024-06-10',
-    relationStatus: '待核',
-    pendingReason: '同 VIN 在历史工单中出现不同车主姓名（赵丽 / 赵伟），待核实人车关系',
     sourceSystem: '福特 维修业务查询',
     serviceStoreId: 's-6',
     latestOrderId: 'ARO26122006',
     lastVisitDate: '2026-12-06',
     lastAdvisor: '周伟明',
-    nextMaintenanceDate: '2027-06-06',
-    nextMaintenanceMileage: 43600,
     insuranceCompany: '国寿财险',
     insuranceEndDate: '2027-06-09',
     remark: null,
     driverName: '赵伟',
-    driverGender: '男',
     driverPhone: '13611223355'
   },
   {
@@ -222,23 +203,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: '翼虎',
     model: '翼虎 15款 1.5AT',
     modelYear: '2025',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '极光白',
     mileage: 12800,
     firstVisitDate: '2026-04-12',
-    relationStatus: '待核',
-    pendingReason: '原表车主姓名与联系电话缺失，未以送修人信息代填',
     sourceSystem: '福特 维修业务查询',
     serviceStoreId: 's-6',
     latestOrderId: 'ARO26122008',
     lastVisitDate: '2026-12-08',
     lastAdvisor: '周伟明',
-    nextMaintenanceDate: '2027-06-08',
-    nextMaintenanceMileage: 20300,
     insuranceCompany: null,
     insuranceEndDate: null,
     remark: null,
     driverName: '孙凯',
-    driverGender: '男',
     driverPhone: '13901230987'
   },
   {
@@ -251,23 +230,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: '全新英朗',
     model: '全新英朗 VALUE',
     modelYear: '2025',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '苍烟色',
     mileage: 19800,
     firstVisitDate: '2025-07-03',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '别克 DMS 维修业务查询',
     serviceStoreId: 's-2',
     latestOrderId: 'ARO26122010',
     lastVisitDate: '2026-12-10',
     lastAdvisor: '周伟明',
-    nextMaintenanceDate: '2027-06-10',
-    nextMaintenanceMileage: 27300,
     insuranceCompany: '平安产险',
     insuranceEndDate: '2027-07-02',
     remark: null,
     driverName: '沈佳',
-    driverGender: '女',
     driverPhone: '13700876543'
   },
   {
@@ -280,23 +257,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: 'Model Y',
     model: 'Model Y Rear-Wheel Drive',
     modelYear: '2024',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '传奇黑',
     mileage: 41800.5,
     firstVisitDate: '2025-01-18',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '特斯拉 维修工单',
     serviceStoreId: 's-12',
     latestOrderId: 'ARO26122012',
     lastVisitDate: '2026-12-12',
     lastAdvisor: '周伟明',
-    nextMaintenanceDate: '2027-06-12',
-    nextMaintenanceMileage: 49300,
     insuranceCompany: '中国人保',
     insuranceEndDate: '2027-01-17',
     remark: null,
     driverName: '张伟',
-    driverGender: '男',
     driverPhone: '13900003333'
   },
   {
@@ -309,23 +284,21 @@ export const VEHICLE_RECORDS: VehicleRecord[] = [
     series: '昂科威PLUS',
     model: '昂科威 PLUS 25T',
     modelYear: '2026',
+    engineNo: null,
+    ownerType: '私家车',
+    purchaseDate: null,
     color: '暮月灰',
     mileage: 6200,
     firstVisitDate: '2026-08-20',
-    relationStatus: '已核实',
-    pendingReason: null,
     sourceSystem: '别克 DMS 2.0',
     serviceStoreId: 's-2',
     latestOrderId: 'ARO26122015',
     lastVisitDate: '2026-12-15',
     lastAdvisor: '张晓峰',
-    nextMaintenanceDate: '2027-06-15',
-    nextMaintenanceMileage: 13700,
     insuranceCompany: '太平洋保险',
     insuranceEndDate: '2027-08-19',
     remark: null,
     driverName: '马云飞',
-    driverGender: '男',
     driverPhone: '13512345678'
   }
 ]

@@ -33,33 +33,43 @@
         </div>
 
         <el-table :data="pagedVehicles" row-key="id" empty-text="当前条件下没有车主车辆记录">
-          <el-table-column label="VIN 车架号" min-width="174">
+          <el-table-column label="车牌号" min-width="118">
             <template #default="{ row }">
-              <button class="text-action mono" @click="openDetail(row)">
-                {{ row.vin || '—' }}
-              </button>
+              <button class="text-action" @click="openDetail(row)">{{ row.plate || '—' }}</button>
             </template>
           </el-table-column>
-          <el-table-column prop="plate" label="车牌号" min-width="118" />
           <el-table-column v-if="!narrow" label="品牌 / 车系 / 车型" min-width="200" show-overflow-tooltip>
             <template #default="{ row }">
               {{ [row.brand, row.series, row.model].filter(Boolean).join(' · ') }}
             </template>
           </el-table-column>
-          <el-table-column label="车主姓名" min-width="96">
+          <el-table-column label="车主姓名" min-width="92">
             <template #default="{ row }">{{ row.ownerName || '—' }}</template>
           </el-table-column>
-          <el-table-column v-if="!mobile" label="车主电话" min-width="124">
+          <el-table-column v-if="!mobile" label="车主电话" min-width="120">
             <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '—' }}</template>
           </el-table-column>
-          <el-table-column v-if="!narrow" label="最近服务门店" min-width="148" show-overflow-tooltip>
-            <template #default="{ row }">{{ storeName(row.serviceStoreId) }}</template>
+          <el-table-column label="VIN 车架号" min-width="174">
+            <template #default="{ row }">
+              <span class="mono">{{ row.vin || '—' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!narrow" label="最新里程" align="right" min-width="104">
+            <template #default="{ row }">
+              {{ row.mileage != null ? `${row.mileage.toLocaleString('zh-CN')} km` : '—' }}
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="106">
+            <template #default="{ row }">{{ row.lastVisitDate || '—' }}</template>
           </el-table-column>
           <el-table-column label="工单数" align="right" width="76">
             <template #default="{ row }">{{ relatedOrders(row).length }}</template>
           </el-table-column>
-          <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="106">
-            <template #default="{ row }">{{ row.lastVisitDate || '—' }}</template>
+          <el-table-column v-if="!narrow" label="最近接待 SA" min-width="96">
+            <template #default="{ row }">{{ row.lastAdvisor || '—' }}</template>
+          </el-table-column>
+          <el-table-column v-if="!narrow" label="最近服务门店" min-width="120" show-overflow-tooltip>
+            <template #default="{ row }">{{ storeName(row.serviceStoreId) }}</template>
           </el-table-column>
           <el-table-column label="操作" width="108" align="right">
             <template #default="{ row }">
@@ -98,6 +108,7 @@
             <el-button type="primary" icon="Edit" @click="switchToEdit">编辑</el-button>
           </template>
           <template v-else>
+            <el-button v-if="mode === 'edit'" type="danger" plain @click="deleteVehicle">删除</el-button>
             <el-button @click="cancelForm">取消</el-button>
             <el-button type="primary" @click="saveForm">保存</el-button>
           </template>
@@ -105,25 +116,13 @@
       </div>
 
       <div class="dms-stage" :style="mode === 'detail' ? watermarkStyle : undefined">
-        <!-- 区块 1：基础信息 -->
+        <!-- 区块 1：车辆核心信息 -->
         <section class="dms-card">
           <div class="dms-card-head">
-            <h2>基础信息</h2>
+            <h2>车辆核心信息</h2>
           </div>
 
           <div class="form-grid">
-            <div class="field-item">
-              <label>车主名称</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.ownerName || '—' }}</div>
-              <el-input v-else v-model.trim="form.ownerName" placeholder="车主姓名" clearable />
-            </div>
-
-            <div class="field-item">
-              <label>车主联系电话</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ displayPhone(activeRecord?.ownerPhone) }}</div>
-              <el-input v-else v-model.trim="form.ownerPhone" placeholder="11 位手机号（不填送修人号码）" maxlength="11" clearable />
-            </div>
-
             <div class="field-item">
               <label><i class="req">*</i> 车牌号</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.plate || '—' }}</div>
@@ -132,9 +131,7 @@
 
             <div class="field-item">
               <label>VIN 车架号</label>
-              <div v-if="mode === 'detail'" class="readonly-box mono">
-                {{ activeRecord?.vin || '—' }}
-              </div>
+              <div v-if="mode === 'detail'" class="readonly-box mono">{{ activeRecord?.vin || '—' }}</div>
               <el-input v-else v-model.trim="form.vin" placeholder="17 位车架号（不含 I/O/Q）" maxlength="17" clearable />
             </div>
 
@@ -159,7 +156,19 @@
             </div>
 
             <div class="field-item">
-              <label>行驶里程</label>
+              <label>发动机号</label>
+              <div v-if="mode === 'detail'" class="readonly-box mono">{{ activeRecord?.engineNo || '—' }}</div>
+              <el-input v-else v-model.trim="form.engineNo" placeholder="原表发动机号" clearable />
+            </div>
+
+            <div class="field-item">
+              <label>购车 / 销售日期</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.purchaseDate || '—' }}</div>
+              <el-date-picker v-else v-model="form.purchaseDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
+            </div>
+
+            <div class="field-item">
+              <label>最新行驶里程</label>
               <div v-if="mode === 'detail'" class="readonly-box">
                 {{ activeRecord?.mileage != null ? `${activeRecord.mileage.toLocaleString('zh-CN')} 公里` : '—' }}
               </div>
@@ -167,7 +176,7 @@
             </div>
 
             <div class="field-item">
-              <label>车型年</label>
+              <label>年款</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.modelYear || '—' }}</div>
               <el-input v-else v-model.trim="form.modelYear" placeholder="如 2026" maxlength="4" clearable />
             </div>
@@ -177,19 +186,57 @@
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.color || '—' }}</div>
               <el-input v-else v-model.trim="form.color" placeholder="如 皓白" clearable />
             </div>
+          </div>
+        </section>
+
+        <!-- 区块 2：车主与送修人信息（严格分开保存） -->
+        <section class="dms-card">
+          <div class="dms-card-head">
+            <h2>车主与送修人信息</h2>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-item">
+              <label>车主姓名</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.ownerName || '—' }}</div>
+              <el-input v-else v-model.trim="form.ownerName" placeholder="车主姓名或单位名称" clearable />
+            </div>
 
             <div class="field-item">
-              <label>首次进厂日期</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.firstVisitDate || '—' }}</div>
-              <el-date-picker v-else v-model="form.firstVisitDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
+              <label>车主联系电话</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ displayPhone(activeRecord?.ownerPhone) }}</div>
+              <el-input v-else v-model.trim="form.ownerPhone" placeholder="11 位手机号（不填送修人号码）" maxlength="11" clearable />
+            </div>
+
+            <div class="field-item">
+              <label>车主性质</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.ownerType || '—' }}</div>
+              <el-select v-else v-model="form.ownerType" clearable filterable allow-create placeholder="选择或输入">
+                <el-option label="私家车" value="私家车" />
+                <el-option label="单位/对公" value="单位/对公" />
+                <el-option label="租赁车" value="租赁车" />
+                <el-option label="网约车" value="网约车" />
+              </el-select>
+            </div>
+
+            <div class="field-item">
+              <label>送修人姓名</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.driverName || '—' }}</div>
+              <el-input v-else v-model.trim="form.driverName" placeholder="送修人姓名" clearable />
+            </div>
+
+            <div class="field-item">
+              <label>送修人手机</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ displayPhone(activeRecord?.driverPhone) }}</div>
+              <el-input v-else v-model.trim="form.driverPhone" placeholder="11 位手机号" maxlength="11" clearable />
             </div>
           </div>
         </section>
 
-        <!-- 区块 2：补充信息 -->
+        <!-- 区块 3：维保与保险信息 -->
         <section class="dms-card">
           <div class="dms-card-head">
-            <h2>补充信息</h2>
+            <h2>维保与保险信息</h2>
           </div>
 
           <div class="form-grid">
@@ -201,6 +248,51 @@
               </el-select>
             </div>
 
+            <div class="field-item">
+              <label>最近接待 SA</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.lastAdvisor || '—' }}</div>
+              <el-input v-else v-model.trim="form.lastAdvisor" placeholder="服务顾问姓名" clearable />
+            </div>
+
+            <div class="field-item">
+              <label>最近进厂日期</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.lastVisitDate || '—' }}</div>
+              <el-date-picker v-else v-model="form.lastVisitDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
+            </div>
+
+            <div class="field-item">
+              <label>首次进厂日期</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.firstVisitDate || '—' }}</div>
+              <el-date-picker v-else v-model="form.firstVisitDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
+            </div>
+
+            <div class="field-item">
+              <label>保险公司</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.insuranceCompany || '—' }}</div>
+              <el-input v-else v-model.trim="form.insuranceCompany" placeholder="保险公司名称" clearable />
+            </div>
+
+            <div class="field-item">
+              <label>保险到期日期</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.insuranceEndDate || '—' }}</div>
+              <el-date-picker v-else v-model="form.insuranceEndDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
+            </div>
+
+            <div class="field-item span-2">
+              <label>备注</label>
+              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.remark || '—' }}</div>
+              <el-input v-else v-model.trim="form.remark" placeholder="选填，勿记录身份证号等敏感信息" clearable />
+            </div>
+          </div>
+        </section>
+
+        <!-- 区块 4：来源追溯 -->
+        <section class="dms-card">
+          <div class="dms-card-head">
+            <h2>来源追溯</h2>
+          </div>
+
+          <div class="form-grid">
             <div class="field-item">
               <label>来源系统</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.sourceSystem || '—' }}</div>
@@ -216,80 +308,6 @@
                 <span v-else>—</span>
               </div>
               <el-input v-else v-model.trim="form.latestOrderId" placeholder="关联来源工单号" clearable />
-            </div>
-
-            <div class="field-item">
-              <label>上次接待 SA</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.lastAdvisor || '—' }}</div>
-              <el-input v-else v-model.trim="form.lastAdvisor" placeholder="服务顾问姓名" clearable />
-            </div>
-
-            <div class="field-item">
-              <label>上次进厂日期</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.lastVisitDate || '—' }}</div>
-              <el-date-picker v-else v-model="form.lastVisitDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
-            </div>
-
-            <div class="field-item">
-              <label>下次保养日期</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.nextMaintenanceDate || '—' }}</div>
-              <el-date-picker v-else v-model="form.nextMaintenanceDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
-            </div>
-
-            <div class="field-item">
-              <label>下次保养公里数</label>
-              <div v-if="mode === 'detail'" class="readonly-box">
-                {{ activeRecord?.nextMaintenanceMileage != null ? activeRecord.nextMaintenanceMileage.toLocaleString('zh-CN') : '—' }}
-              </div>
-              <el-input-number v-else v-model="form.nextMaintenanceMileage" :min="0" :controls="false" placeholder="公里数" style="width: 100%" />
-            </div>
-
-            <div class="field-item">
-              <label>保险公司</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.insuranceCompany || '—' }}</div>
-              <el-input v-else v-model.trim="form.insuranceCompany" placeholder="保险公司名称" clearable />
-            </div>
-
-            <div class="field-item">
-              <label>保险结束日期</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.insuranceEndDate || '—' }}</div>
-              <el-date-picker v-else v-model="form.insuranceEndDate" type="date" value-format="YYYY-MM-DD" placeholder="选择日期" style="width: 100%" />
-            </div>
-
-            <div class="field-item span-3">
-              <label>备注</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.remark || '—' }}</div>
-              <el-input v-else v-model.trim="form.remark" placeholder="选填，勿记录身份证号等敏感信息" clearable />
-            </div>
-          </div>
-        </section>
-
-        <!-- 区块 3：送修人信息（与车主严格独立） -->
-        <section class="dms-card">
-          <div class="dms-card-head">
-            <h2>送修人信息</h2>
-          </div>
-
-          <div class="form-grid">
-            <div class="field-item">
-              <label>送修人姓名</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.driverName || '—' }}</div>
-              <el-input v-else v-model.trim="form.driverName" placeholder="送修人姓名" clearable />
-            </div>
-
-            <div class="field-item">
-              <label>送修人性别</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.driverGender || '—' }}</div>
-              <el-select v-else v-model="form.driverGender" clearable placeholder="请选择">
-                <el-option label="男" value="男" />
-                <el-option label="女" value="女" />
-              </el-select>
-            </div>
-
-            <div class="field-item">
-              <label>送修人手机</label>
-              <div v-if="mode === 'detail'" class="readonly-box">{{ displayPhone(activeRecord?.driverPhone) }}</div>
-              <el-input v-else v-model.trim="form.driverPhone" placeholder="11 位手机号" maxlength="11" clearable />
             </div>
           </div>
         </section>
@@ -329,24 +347,13 @@
         </section>
       </div>
 
-      <!-- 底部操作栏（参考 DMS 2.0 底部返回 + 敏感信息小眼睛） -->
+      <!-- 底部操作栏 -->
       <div class="detail-footer">
         <template v-if="mode === 'detail'">
           <el-button @click="backToList">返回</el-button>
-          <el-tooltip
-            :content="revealPhone ? '隐藏完整手机号' : '查看完整手机号'"
-            placement="top"
-          >
-            <el-button
-              class="eye-btn"
-              circle
-              :icon="revealPhone ? 'Hide' : 'View'"
-              aria-label="切换手机号明文显示"
-              @click="toggleRevealPhone"
-            />
-          </el-tooltip>
         </template>
         <template v-else>
+          <el-button v-if="mode === 'edit'" type="danger" plain @click="deleteVehicle">删除</el-button>
           <el-button @click="cancelForm">取消</el-button>
           <el-button type="primary" @click="saveForm">保存</el-button>
         </template>
@@ -358,7 +365,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
@@ -442,50 +449,60 @@ function exportCsv() {
     return
   }
   const headers = [
-    'VIN车架号',
     '车牌号',
+    'VIN车架号',
     '车辆品牌',
     '车系',
     '车型',
-    '车型年',
+    '发动机号',
+    '购车/销售日期',
+    '最新行驶里程(公里)',
+    '年款',
     '车身颜色',
-    '行驶里程(公里)',
     '车主姓名',
     '车主联系电话',
+    '车主性质',
     '送修人姓名',
     '送修人手机',
     '最近服务门店',
-    '来源系统',
-    '最近维修工单号',
+    '最近接待SA',
     '最近进厂日期',
-    '下次保养日期',
+    '首次进厂日期',
     '保险公司',
-    '保险结束日期'
+    '保险到期日期',
+    '备注',
+    '来源系统',
+    '最近维修工单号'
   ]
   const escapeCell = (v: string) => `"${v.replace(/"/g, '""')}"`
   const lines = [
     headers.map(escapeCell).join(','),
     ...rows.map((r) =>
       [
-        r.vin ?? '',
         r.plate,
+        r.vin ?? '',
         r.brand,
         r.series ?? '',
         r.model,
+        r.engineNo ?? '',
+        r.purchaseDate ?? '',
+        r.mileage != null ? String(r.mileage) : '',
         r.modelYear ?? '',
         r.color ?? '',
-        r.mileage != null ? String(r.mileage) : '',
         r.ownerName ?? '',
         r.ownerPhone ? auth.formatPhone(r.ownerPhone) : '',
+        r.ownerType ?? '',
         r.driverName ?? '',
         r.driverPhone ? auth.formatPhone(r.driverPhone) : '',
         storeName(r.serviceStoreId),
-        r.sourceSystem,
-        r.latestOrderId,
+        r.lastAdvisor ?? '',
         r.lastVisitDate ?? '',
-        r.nextMaintenanceDate ?? '',
+        r.firstVisitDate ?? '',
         r.insuranceCompany ?? '',
-        r.insuranceEndDate ?? ''
+        r.insuranceEndDate ?? '',
+        r.remark ?? '',
+        r.sourceSystem,
+        r.latestOrderId
       ]
         .map(escapeCell)
         .join(',')
@@ -504,7 +521,6 @@ function exportCsv() {
 /* ---------- 详情 / 新建 / 编辑 ---------- */
 const activeId = ref<string | null>(null)
 const previousMode = ref<'list' | 'detail'>('list')
-const revealPhone = ref(false)
 
 const activeRecord = computed(() => records.value.find((r) => r.id === activeId.value) ?? null)
 const activeRelatedOrders = computed(() => (activeRecord.value ? relatedOrders(activeRecord.value) : []))
@@ -517,30 +533,30 @@ const viewTitle = computed(() => {
 
 function emptyForm() {
   return {
-    ownerName: '',
-    ownerPhone: '',
-    vin: '',
     plate: '',
+    vin: '',
     brand: '',
     series: '',
     model: '',
+    engineNo: '',
+    purchaseDate: '',
+    mileage: null as number | null,
     modelYear: '',
     color: '',
-    mileage: null as number | null,
-    firstVisitDate: '',
-    sourceSystem: '手工录入',
+    ownerName: '',
+    ownerPhone: '',
+    ownerType: '',
+    driverName: '',
+    driverPhone: '',
     serviceStoreId: auth.authorizedStores[0]?.id ?? '',
-    latestOrderId: '',
-    lastVisitDate: '',
     lastAdvisor: '',
-    nextMaintenanceDate: '',
-    nextMaintenanceMileage: null as number | null,
+    lastVisitDate: '',
+    firstVisitDate: '',
     insuranceCompany: '',
     insuranceEndDate: '',
     remark: '',
-    driverName: '',
-    driverGender: '' as '' | '男' | '女',
-    driverPhone: ''
+    sourceSystem: '手工录入',
+    latestOrderId: ''
   }
 }
 
@@ -548,36 +564,35 @@ const form = reactive(emptyForm())
 
 function fillForm(r: VehicleRecord) {
   Object.assign(form, {
-    ownerName: r.ownerName ?? '',
-    ownerPhone: r.ownerPhone ?? '',
-    vin: r.vin ?? '',
     plate: r.plate,
+    vin: r.vin ?? '',
     brand: r.brand,
     series: r.series ?? '',
     model: r.model,
+    engineNo: r.engineNo ?? '',
+    purchaseDate: r.purchaseDate ?? '',
+    mileage: r.mileage,
     modelYear: r.modelYear ?? '',
     color: r.color ?? '',
-    mileage: r.mileage,
-    firstVisitDate: r.firstVisitDate ?? '',
-    sourceSystem: r.sourceSystem,
+    ownerName: r.ownerName ?? '',
+    ownerPhone: r.ownerPhone ?? '',
+    ownerType: r.ownerType ?? '',
+    driverName: r.driverName ?? '',
+    driverPhone: r.driverPhone ?? '',
     serviceStoreId: r.serviceStoreId,
-    latestOrderId: r.latestOrderId,
-    lastVisitDate: r.lastVisitDate ?? '',
     lastAdvisor: r.lastAdvisor ?? '',
-    nextMaintenanceDate: r.nextMaintenanceDate ?? '',
-    nextMaintenanceMileage: r.nextMaintenanceMileage,
+    lastVisitDate: r.lastVisitDate ?? '',
+    firstVisitDate: r.firstVisitDate ?? '',
     insuranceCompany: r.insuranceCompany ?? '',
     insuranceEndDate: r.insuranceEndDate ?? '',
     remark: r.remark ?? '',
-    driverName: r.driverName ?? '',
-    driverGender: r.driverGender ?? '',
-    driverPhone: r.driverPhone ?? ''
+    sourceSystem: r.sourceSystem,
+    latestOrderId: r.latestOrderId
   })
 }
 
 function openDetail(row: VehicleRecord) {
   activeId.value = row.id
-  revealPhone.value = false
   mode.value = 'detail'
 }
 
@@ -604,7 +619,6 @@ function switchToEdit() {
 
 function backToList() {
   mode.value = 'list'
-  revealPhone.value = false
 }
 
 function cancelForm() {
@@ -655,32 +669,30 @@ function saveForm() {
   }
 
   const payload: Omit<VehicleRecord, 'id'> = {
-    ownerName: form.ownerName || null,
-    ownerPhone: form.ownerPhone || null,
-    vin: normalizedVin || null,
     plate: form.plate,
+    vin: normalizedVin || null,
     brand: form.brand,
     series: form.series || null,
     model: form.model || '',
+    engineNo: form.engineNo || null,
+    purchaseDate: form.purchaseDate || null,
+    mileage: form.mileage,
     modelYear: form.modelYear || null,
     color: form.color || null,
-    mileage: form.mileage,
-    firstVisitDate: form.firstVisitDate || null,
-    relationStatus: '已核实',
-    pendingReason: null,
-    sourceSystem: form.sourceSystem || '手工录入',
+    ownerName: form.ownerName || null,
+    ownerPhone: form.ownerPhone || null,
+    ownerType: form.ownerType || null,
+    driverName: form.driverName || null,
+    driverPhone: form.driverPhone || null,
     serviceStoreId: form.serviceStoreId,
-    latestOrderId: form.latestOrderId || '',
-    lastVisitDate: form.lastVisitDate || null,
     lastAdvisor: form.lastAdvisor || null,
-    nextMaintenanceDate: form.nextMaintenanceDate || null,
-    nextMaintenanceMileage: form.nextMaintenanceMileage,
+    lastVisitDate: form.lastVisitDate || null,
+    firstVisitDate: form.firstVisitDate || null,
     insuranceCompany: form.insuranceCompany || null,
     insuranceEndDate: form.insuranceEndDate || null,
     remark: form.remark || null,
-    driverName: form.driverName || null,
-    driverGender: form.driverGender || null,
-    driverPhone: form.driverPhone || null
+    sourceSystem: form.sourceSystem || '手工录入',
+    latestOrderId: form.latestOrderId || ''
   }
 
   if (mode.value === 'create') {
@@ -702,19 +714,29 @@ function saveForm() {
   }
 }
 
-/* ---------- 敏感信息小眼睛 & 跳转 ---------- */
-function displayPhone(phone: string | null | undefined) {
-  if (!phone) return '—'
-  if (revealPhone.value && auth.currentRole.masking.phone === 'full') return phone
-  return auth.formatPhone(phone)
-}
-
-function toggleRevealPhone() {
-  if (auth.currentRole.masking.phone !== 'full') {
-    ElMessage.info('当前岗位手机号按权限规则脱敏展示')
+/* ---------- 删除（后续需接入角色权限控制） ---------- */
+async function deleteVehicle() {
+  if (!activeRecord.value) return
+  const target = activeRecord.value
+  try {
+    await ElMessageBox.confirm(
+      `确定删除车辆档案「${target.plate}${target.vin ? ` / ${target.vin}` : ''}」吗？删除后不可恢复。`,
+      '删除车辆档案',
+      { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
+    )
+  } catch {
     return
   }
-  revealPhone.value = !revealPhone.value
+  records.value = records.value.filter((r) => r.id !== target.id)
+  activeId.value = null
+  mode.value = 'list'
+  ElMessage.success('车辆档案已删除')
+}
+
+/* ---------- 手机号展示 & 跳转 ---------- */
+function displayPhone(phone: string | null | undefined) {
+  if (!phone) return '—'
+  return auth.formatPhone(phone)
 }
 
 function goRepairOrder(orderId: string) {
@@ -857,6 +879,10 @@ const watermarkStyle = computed(() => {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+}
+
+.field-item.span-2 {
+  grid-column: span 2;
 }
 
 .field-item.span-3 {
