@@ -40,7 +40,7 @@ export interface StoreNode {
   brandName: string
   parkId: string
   parkName: string
-  isFullService: boolean // 全能修门店标识（SA开单 P0 仅全能修）
+  isFullService: boolean | null // 全能修门店标识；名单未提供，统一为 null（待确认），SA 开单范围未定
   monthlyOutput: number // 万元
   monthlyTarget: number // 万元
   intakeCount: number
