@@ -62,9 +62,6 @@
           <el-table-column v-if="!narrow" prop="lastVisitDate" label="最近进厂" align="right" min-width="106">
             <template #default="{ row }">{{ row.lastVisitDate || '—' }}</template>
           </el-table-column>
-          <el-table-column label="工单数" align="right" width="76">
-            <template #default="{ row }">{{ relatedOrders(row).length }}</template>
-          </el-table-column>
           <el-table-column v-if="!narrow" label="最近接待 SA" min-width="96">
             <template #default="{ row }">{{ row.lastAdvisor || '—' }}</template>
           </el-table-column>
