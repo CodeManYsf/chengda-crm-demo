@@ -72,7 +72,8 @@
           </div>
 
           <el-table :data="pagedOrders" row-key="id" border empty-text="当前条件下没有维修工单">
-            <el-table-column type="index" label="序号" width="58" align="center" fixed="left" :index="rowIndex" />
+            <!-- 1. 单据身份与状态 -->
+            <el-table-column type="index" label="序号" width="64" align="center" fixed="left" :index="rowIndex" />
             <el-table-column label="维修工单号" width="192" fixed="left" show-overflow-tooltip>
               <template #default="{ row }">
                 <button class="text-action mono" @click="openDetail(row)">{{ row.id }}</button>
@@ -82,13 +83,23 @@
             <el-table-column label="待核" width="64">
               <template #default="{ row }">{{ row.pending ? '待核' : '—' }}</template>
             </el-table-column>
-            <el-table-column label="所属门店" min-width="148" show-overflow-tooltip>
-              <template #default="{ row }">{{ storeName(row.storeId) }}</template>
+            <!-- 2. 车与人 -->
+            <el-table-column prop="plate" label="车牌号" width="108" />
+            <el-table-column label="车主" width="88" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.ownerName || '—' }}</template>
             </el-table-column>
-            <el-table-column prop="sourceSystem" label="来源系统" width="118" show-overflow-tooltip />
-            <el-table-column label="开单时间" width="146" sortable :sort-by="'openedAt'">
-              <template #default="{ row }">{{ row.openedAt || '—' }}</template>
+            <el-table-column label="送修人" width="88" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.driverName || '—' }}</template>
             </el-table-column>
+            <el-table-column label="品牌 / 车型" min-width="168" show-overflow-tooltip>
+              <template #default="{ row }">{{ [row.brand, row.model].filter(Boolean).join(' · ') || '—' }}</template>
+            </el-table-column>
+            <el-table-column label="VIN" width="174" show-overflow-tooltip>
+              <template #default="{ row }">
+                <span class="mono">{{ row.vin || '—' }}</span>
+              </template>
+            </el-table-column>
+            <!-- 3. 维修业务与费用 -->
             <el-table-column label="维修类型" min-width="130" sortable :sort-by="'repairType'">
               <template #default="{ row }">
                 <span>{{ row.repairType }}</span>
@@ -96,15 +107,6 @@
               </template>
             </el-table-column>
             <el-table-column prop="advisor" label="服务顾问" width="92" />
-            <el-table-column prop="plate" label="车牌号" width="104" />
-            <el-table-column label="VIN" width="174" show-overflow-tooltip>
-              <template #default="{ row }">
-                <span class="mono">{{ row.vin || '—' }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="品牌 / 车型" min-width="168" show-overflow-tooltip>
-              <template #default="{ row }">{{ [row.brand, row.model].filter(Boolean).join(' · ') || '—' }}</template>
-            </el-table-column>
             <el-table-column label="维修金额" align="right" width="112" sortable :sort-by="'repairAmount'">
               <template #default="{ row }">
                 <span v-if="hasMixedSettleObjects(row)" class="subtle">分工序结算</span>
@@ -123,11 +125,9 @@
                 <span v-else>{{ row.received === null ? '—' : auth.formatAmount(row.received) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="车主" width="88" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.ownerName || '—' }}</template>
-            </el-table-column>
-            <el-table-column label="送修人" width="88" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.driverName || '—' }}</template>
+            <!-- 4. 履约时间线 -->
+            <el-table-column label="开单时间" width="146" sortable :sort-by="'openedAt'">
+              <template #default="{ row }">{{ row.openedAt || '—' }}</template>
             </el-table-column>
             <el-table-column label="结算时间" width="146" sortable :sort-by="'settledAt'">
               <template #default="{ row }">{{ row.settledAt || '—' }}</template>
@@ -135,6 +135,11 @@
             <el-table-column label="交车时间" width="146" sortable :sort-by="'deliveredAt'">
               <template #default="{ row }">{{ row.deliveredAt || '—' }}</template>
             </el-table-column>
+            <!-- 5. 归属与追溯 -->
+            <el-table-column label="所属门店" min-width="116" show-overflow-tooltip>
+              <template #default="{ row }">{{ storeName(row.storeId) }}</template>
+            </el-table-column>
+            <el-table-column prop="sourceSystem" label="来源系统" width="118" show-overflow-tooltip />
           </el-table>
           <div class="table-footer">
             <span class="subtle">共 {{ filtered.length }} 条</span>
@@ -572,27 +577,34 @@ function exportCsv() {
     ElMessage.warning('当前条件下没有可导出的维修工单')
     return
   }
-  const headers = ['维修工单号', '所属门店', '来源系统', '车牌号', 'VIN车架号', '车辆品牌', '车型', '车主姓名', '车主联系电话', '维修类型', '服务顾问', '工单状态', '结算金额', '开单时间', '待核原因']
+  const headers = ['维修工单号', '工单状态', '待核原因', '车牌号', '车主姓名', '车主联系电话', '送修人', '车辆品牌', '车型', 'VIN车架号', '维修类型', '服务顾问', '维修金额', '结算金额', '收款金额', '开单时间', '结算时间', '交车时间', '所属门店', '来源系统']
   const escapeCell = (v: string) => `"${v.replace(/"/g, '""')}"`
+  const fmtMoney = (o: RepairOrder, v: number | null) =>
+    hasMixedSettleObjects(o) ? '分工序结算' : v === null ? '' : auth.formatAmount(v)
   const lines = [
     headers.map(escapeCell).join(','),
     ...rows.map((o) =>
       [
         o.id,
-        storeName(o.storeId),
-        o.sourceSystem,
+        o.status,
+        o.pending ?? '',
         o.plate,
-        o.vin ?? '',
-        o.brand,
-        o.model,
         o.ownerName || '',
         o.ownerPhone ? auth.formatPhone(o.ownerPhone) : '',
+        o.driverName || '',
+        o.brand,
+        o.model,
+        o.vin ?? '',
         o.repairType,
         o.advisor,
-        o.status,
-        hasMixedSettleObjects(o) ? '分工序结算' : o.settleAmount === null ? '' : auth.formatAmount(o.settleAmount),
+        fmtMoney(o, o.repairAmount),
+        fmtMoney(o, o.settleAmount),
+        fmtMoney(o, o.received),
         o.openedAt,
-        o.pending ?? ''
+        o.settledAt ?? '',
+        o.deliveredAt ?? '',
+        storeName(o.storeId),
+        o.sourceSystem
       ]
         .map(escapeCell)
         .join(',')
