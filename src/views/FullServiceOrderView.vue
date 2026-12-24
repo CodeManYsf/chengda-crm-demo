@@ -68,7 +68,7 @@
           <el-button @click="resetFilters">重置</el-button>
         </div>
 
-        <el-table :data="pagedOrders" row-key="id" class="qnx-table" empty-text="当前条件下没有全能修工单">
+        <el-table :data="pagedOrders" row-key="id" border class="qnx-table" empty-text="当前条件下没有全能修工单">
           <el-table-column label="全能修单号" min-width="156">
             <template #default="{ row }">
               <button class="text-action mono" @click="openDetail(row)">{{ row.id }}</button>
@@ -89,14 +89,17 @@
               {{ [row.brand, row.model || row.series].filter(Boolean).join(' · ') }}
             </template>
           </el-table-column>
-          <el-table-column label="车主姓名" min-width="88">
-            <template #default="{ row }">{{ row.ownerName || '—' }}</template>
+          <el-table-column label="车主" min-width="88">
+            <template #default="{ row }">{{ row.ownerName }}</template>
           </el-table-column>
-          <el-table-column v-if="!mobile" label="送修人 / 手机" min-width="168">
-            <template #default="{ row }">
-              {{ row.driverName || '—' }}
-              <span v-if="row.driverPhone" class="subtle"> · {{ auth.formatPhone(row.driverPhone) }}</span>
-            </template>
+          <el-table-column v-if="!mobile" label="车主电话" min-width="120">
+            <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '' }}</template>
+          </el-table-column>
+          <el-table-column v-if="!mobile" label="送修人" min-width="88">
+            <template #default="{ row }">{{ row.driverName }}</template>
+          </el-table-column>
+          <el-table-column v-if="!mobile" label="送修人电话" min-width="120">
+            <template #default="{ row }">{{ row.driverPhone ? auth.formatPhone(row.driverPhone) : '' }}</template>
           </el-table-column>
           <el-table-column prop="repairType" label="维修类型" width="88" />
           <el-table-column v-if="!narrow" prop="advisor" label="服务顾问" min-width="88" />

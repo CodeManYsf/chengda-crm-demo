@@ -71,7 +71,7 @@
             <el-checkbox v-model="pendingOnly">仅看待核工单</el-checkbox>
           </div>
 
-          <el-table :data="pagedOrders" row-key="id" border empty-text="当前条件下没有维修工单">
+          <el-table :data="pagedOrders" row-key="id" border class="order-table" empty-text="当前条件下没有维修工单">
             <!-- 1. 单据身份与状态 -->
             <el-table-column type="index" label="序号" width="64" align="center" fixed="left" :index="rowIndex" />
             <el-table-column label="维修工单号" width="192" fixed="left" show-overflow-tooltip>
@@ -83,10 +83,16 @@
             <!-- 2. 车与人 -->
             <el-table-column prop="plate" label="车牌号" width="108" />
             <el-table-column label="车主" width="88" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.ownerName || '—' }}</template>
+              <template #default="{ row }">{{ row.ownerName }}</template>
+            </el-table-column>
+            <el-table-column label="车主电话" width="136">
+              <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '' }}</template>
             </el-table-column>
             <el-table-column label="送修人" width="88" show-overflow-tooltip>
-              <template #default="{ row }">{{ row.driverName || '—' }}</template>
+              <template #default="{ row }">{{ row.driverName }}</template>
+            </el-table-column>
+            <el-table-column label="送修人电话" width="136">
+              <template #default="{ row }">{{ row.driverPhone ? auth.formatPhone(row.driverPhone) : '' }}</template>
             </el-table-column>
             <el-table-column label="品牌 / 车型" min-width="168" show-overflow-tooltip>
               <template #default="{ row }">{{ [row.brand, row.model].filter(Boolean).join(' · ') || '—' }}</template>
@@ -1253,6 +1259,11 @@ function fillException(exc: ImportException) {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.order-table :deep(th .cell),
+.order-table :deep(td .cell) {
+  white-space: nowrap;
 }
 
 .exception-table :deep(.el-table__cell .cell) {

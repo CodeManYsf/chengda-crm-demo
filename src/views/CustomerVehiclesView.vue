@@ -32,7 +32,7 @@
           <el-button @click="resetFilters">重置</el-button>
         </div>
 
-        <el-table :data="pagedVehicles" row-key="id" class="vehicle-table" empty-text="当前条件下没有车主车辆记录">
+        <el-table :data="pagedVehicles" row-key="id" border class="vehicle-table" empty-text="当前条件下没有车主车辆记录">
           <el-table-column label="车牌号" min-width="118">
             <template #default="{ row }">
               <button class="text-action" @click="openDetail(row)">{{ row.plate || '—' }}</button>
@@ -47,7 +47,7 @@
             <template #default="{ row }">{{ row.ownerName || '—' }}</template>
           </el-table-column>
           <el-table-column v-if="!mobile" label="车主电话" min-width="120">
-            <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '—' }}</template>
+            <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '' }}</template>
           </el-table-column>
           <el-table-column label="VIN 车架号" min-width="174">
             <template #default="{ row }">
@@ -328,11 +328,17 @@
             </el-table-column>
             <el-table-column prop="sourceSystem" label="来源系统" min-width="116" />
             <el-table-column prop="repairType" label="维修类型" min-width="96" />
-            <el-table-column label="送修人" min-width="150">
-              <template #default="{ row }">
-                {{ row.driverName || '—' }}
-                <span v-if="row.driverPhone" class="subtle"> · {{ displayPhone(row.driverPhone) }}</span>
-              </template>
+            <el-table-column label="车主" min-width="96">
+              <template #default="{ row }">{{ row.ownerName }}</template>
+            </el-table-column>
+            <el-table-column label="车主电话" min-width="120">
+              <template #default="{ row }">{{ row.ownerPhone ? auth.formatPhone(row.ownerPhone) : '' }}</template>
+            </el-table-column>
+            <el-table-column label="送修人" min-width="96">
+              <template #default="{ row }">{{ row.driverName }}</template>
+            </el-table-column>
+            <el-table-column label="送修人电话" min-width="120">
+              <template #default="{ row }">{{ row.driverPhone ? auth.formatPhone(row.driverPhone) : '' }}</template>
             </el-table-column>
             <el-table-column prop="status" label="工单状态" width="90" />
             <el-table-column label="结算金额" align="right" min-width="106">
