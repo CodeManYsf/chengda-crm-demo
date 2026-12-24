@@ -80,9 +80,6 @@
               </template>
             </el-table-column>
             <el-table-column prop="status" label="工单状态" width="88" />
-            <el-table-column label="待核" width="64">
-              <template #default="{ row }">{{ row.pending ? '待核' : '—' }}</template>
-            </el-table-column>
             <!-- 2. 车与人 -->
             <el-table-column prop="plate" label="车牌号" width="108" />
             <el-table-column label="车主" width="88" show-overflow-tooltip>
