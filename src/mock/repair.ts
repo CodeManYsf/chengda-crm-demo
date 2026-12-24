@@ -95,7 +95,7 @@ export interface ImportTemplate {
 
 export const IMPORT_TEMPLATES: ImportTemplate[] = [
   { name: '腾势/方程豹 维修业务查询导出', sourceSystem: '腾势售后系统', matchedFields: 31, hasProcess: true, fileHints: ['腾势', '方程豹', 'fcbsd', 'tsqcsd'] },
-  { name: '福特 维修业务查询', sourceSystem: '福特售后系统', matchedFields: 30, hasProcess: false, fileHints: ['福特', '维修业务查询-'] },
+  { name: '福特 维修业务查询', sourceSystem: '福特 维修业务查询', matchedFields: 30, hasProcess: false, fileHints: ['福特', '维修业务查询-'] },
   { name: '别克 DMS 维修业务查询', sourceSystem: '别克 DMS 2.0', matchedFields: 28, hasProcess: false, fileHints: ['别克', 'dytzsp', 'dytzsp_维修'] },
   { name: '极氪 服务工单信息表', sourceSystem: '极氪售后系统', matchedFields: 27, hasProcess: false, fileHints: ['极氪', '服务工单'] },
   { name: '特斯拉 维修工单', sourceSystem: '特斯拉售后系统', matchedFields: 24, hasProcess: false, fileHints: ['特斯拉', '维修工单_'] },
@@ -265,8 +265,8 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     pending: '开单时间格式无法识别，留空待核'
   }),
   seed({
-    id: 'ARO26122006', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '周伟明',
-    vin: 'LSVNV4A41N2061234', plate: '苏A·B3K71', brand: '上汽大众', model: '帕萨特 330TSI 豪华版', mileage: 36100,
+    id: 'ARO26122006', storeId: 's-6', sourceSystem: '福特 维修业务查询', openedAt: '2026-12-06 16:02', status: '已交车', advisor: '赵琥',
+    vin: 'LVSHFCFC1PH725612', plate: '鲁U·5369U', brand: '长安福特', model: '锐界L', mileage: 36100,
     ownerName: '赵丽', ownerPhone: '13611223344', driverName: '赵伟', driverPhone: '13611223355',
     repairType: '保养', repairSubType: '二保', itemSummary: '二保套餐（机油、滤芯、刹车油）',
     completed: true, completedAt: '2026-12-06 15:40', settledAt: '2026-12-06 15:55', paidOff: true,
@@ -274,15 +274,15 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 860, settleAmount: 860, receivable: 860, received: 860, batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122008', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-08 10:15', status: '在修', advisor: '周伟明',
-    vin: 'LSVNV4A41N2071888', plate: '苏A·9Q025', brand: '上汽大众', model: '途观L 380TSI', mileage: 12800,
+    id: 'ARO26122008', storeId: 's-6', sourceSystem: '福特 维修业务查询', openedAt: '2026-12-08 10:15', status: '在修', advisor: '陈晓',
+    vin: 'LVSHJCAL7FE286339', plate: '鲁B·195YF', brand: '长安福特', model: '翼虎 15款 1.5AT', mileage: 12800,
     ownerName: '', ownerPhone: '', driverName: '孙凯', driverPhone: '13901230987', repairType: '维修', repairSubType: '小修',
     itemSummary: '前保险杠异响检查',
     pending: '原表车主信息缺失，未以送修人信息代填', batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122010', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
-    vin: 'LSVNV4A41N2099321', plate: '鲁B·T8062', brand: '比亚迪', model: '宋PLUS DM-i 冠军版', mileage: 19800,
+    id: 'ARO26122010', storeId: 's-2', sourceSystem: '别克 DMS 维修业务查询', openedAt: '2026-12-10 09:30', status: '已交车', advisor: '周伟明',
+    vin: 'LSGKE54H9HW165503', plate: '鲁P·872UE', brand: '别克', model: '全新英朗 VALUE', mileage: 19800,
     ownerName: '沈佳', ownerPhone: '13700876543', driverName: '沈佳', driverPhone: '13700876543',
     repairType: '维修', repairSubType: '',
     itemSummary: '刹车片更换、轮胎更换 ×4',
@@ -291,8 +291,8 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 3260, settleAmount: 3260, receivable: 3260, received: 3260, batchId: 'PB-20261219-02'
   }),
   seed({
-    id: 'ARO26122012', storeId: 's-2', sourceSystem: '全能修开单', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
-    vin: 'LFV3A28K9N3118760', plate: '鲁B·N6X55', brand: '奥迪', model: 'A6L 45TFSI', mileage: 41800.5,
+    id: 'ARO26122012', storeId: 's-12', sourceSystem: '特斯拉 维修工单', openedAt: '2026-12-12 13:48', status: '待结算', advisor: '周伟明',
+    vin: 'LRWYGCFS0NC449996', plate: '鲁BA·88900', brand: '特斯拉', model: 'Model Y Rear-Wheel Drive', mileage: 41800.5,
     ownerName: '张建国', ownerPhone: '13900002222', driverName: '张伟', driverPhone: '13900003333',
     repairType: '维修', repairSubType: '', itemSummary: '发动机故障码诊断、节气门清洗',
     repairAmount: 1580, batchId: 'PB-20261219-02'
@@ -308,7 +308,7 @@ export const REPAIR_ORDERS: RepairOrder[] = [
     repairAmount: 1120, settleAmount: 1120, receivable: 1120, received: 1120, batchId: 'PB-20261215-03'
   }),
   seed({
-    id: 'RO2612010001', storeId: 's-6', sourceSystem: '福特售后系统', openedAt: '2026-12-01 08:18', status: '已结算', advisor: '赵琥',
+    id: 'RO2612010001', storeId: 's-6', sourceSystem: '福特 维修业务查询', openedAt: '2026-12-01 08:18', status: '已结算', advisor: '赵琥',
     vin: 'LVSHFCAF7SH002583', plate: '鲁B·9J917', brand: '长安福特', model: '全新福特探险者 MCA 2.3T', mileage: 3602,
     ownerName: '赵军', ownerPhone: '', driverName: '赵军', driverPhone: '13800001001',
     repairType: '待分类', repairSubType: '一般维修', itemSummary: '加装踏板',
