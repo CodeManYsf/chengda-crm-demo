@@ -7,7 +7,7 @@
       </div>
       <div class="header-actions">
         <el-button v-if="auth.currentRole.canExport" icon="Upload" @click="exportCsv">导出</el-button>
-        <el-button v-if="auth.currentRole.canImport" type="primary" icon="Download" @click="openImport">
+        <el-button v-if="auth.canImportModule('/repair')" type="primary" icon="Download" @click="openImport">
           导入维修原表
         </el-button>
       </div>
@@ -181,10 +181,12 @@
               </template>
             </el-table-column>
             <el-table-column prop="time" label="导入时间" align="right" min-width="140" />
-            <el-table-column label="操作" width="96" align="right">
+            <el-table-column label="操作" width="112" align="right">
               <template #default="{ row }">
-                <button v-if="row.exceptions.length > 0" class="text-action" @click="openExceptions(row)">核对异常</button>
-                <span v-else class="subtle">无异常</span>
+                <div class="row-actions">
+                  <el-button v-if="row.exceptions.length > 0" size="small" type="primary" plain @click="openExceptions(row)">核对异常</el-button>
+                  <span v-else class="subtle">无异常</span>
+                </div>
               </template>
             </el-table-column>
           </el-table>
@@ -447,6 +449,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage, type UploadFile, type UploadFiles } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
+import { useDictStore } from '@/stores/dict'
 import { useCrmDataStore } from '@/stores/crmData'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
@@ -464,6 +467,7 @@ import {
 import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
+const dict = useDictStore()
 const crmData = useCrmDataStore()
 const { repairOrders: orders } = storeToRefs(crmData)
 const route = useRoute()
@@ -486,7 +490,10 @@ const statusOptions = computed(() => uniq(scopedOrders.value.map((o) => o.status
 const sourceOptions = computed(() => uniq(scopedOrders.value.map((o) => o.sourceSystem)))
 const brandOptions = computed(() => uniq(scopedOrders.value.map((o) => o.brand)))
 const repairTypeOptions = computed(() =>
-  uniq(scopedOrders.value.flatMap((o) => o.repairType.split('/').map((t) => t.trim()).filter(Boolean)))
+  uniq([
+    ...dict.enabledOptions('repair-type'),
+    ...scopedOrders.value.flatMap((o) => o.repairType.split('/').map((t) => t.trim()).filter(Boolean))
+  ])
 )
 const advisorOptions = computed(() => uniq(scopedOrders.value.map((o) => o.advisor)))
 

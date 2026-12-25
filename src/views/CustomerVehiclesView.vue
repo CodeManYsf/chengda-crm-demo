@@ -68,10 +68,12 @@
           <el-table-column v-if="!narrow" label="最近服务门店" min-width="120" show-overflow-tooltip>
             <template #default="{ row }">{{ storeName(row.serviceStoreId) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="108" align="right">
+          <el-table-column label="操作" width="148" align="right">
             <template #default="{ row }">
-              <button class="text-action" @click="openDetail(row)">详情</button>
-              <button class="text-action action-gap" @click="openEdit(row)">编辑</button>
+              <div class="row-actions">
+                <el-button size="small" @click="openDetail(row)">详情</el-button>
+                <el-button size="small" type="primary" plain @click="openEdit(row)">编辑</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -136,7 +138,7 @@
               <label><i class="req">*</i> 车辆品牌</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.brand || '—' }}</div>
               <el-select v-else v-model="form.brand" filterable allow-create placeholder="选择或输入品牌">
-                <el-option v-for="b in allBrandCandidates" :key="b" :label="b" :value="b" />
+                <el-option v-for="b in dict.enabledOptions('customer-brand')" :key="b" :label="b" :value="b" />
               </el-select>
             </div>
 
@@ -209,10 +211,7 @@
               <label>车主性质</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeRecord?.ownerType || '—' }}</div>
               <el-select v-else v-model="form.ownerType" clearable filterable allow-create placeholder="选择或输入">
-                <el-option label="私家车" value="私家车" />
-                <el-option label="单位/对公" value="单位/对公" />
-                <el-option label="租赁车" value="租赁车" />
-                <el-option label="网约车" value="网约车" />
+                <el-option v-for="item in dict.enabledOptions('customer-owner-type')" :key="item" :label="item" :value="item" />
               </el-select>
             </div>
 
@@ -371,6 +370,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
+import { useDictStore } from '@/stores/dict'
 import { useCrmDataStore } from '@/stores/crmData'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
@@ -378,6 +378,7 @@ import type { VehicleRecord } from '@/mock/customer'
 import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
+const dict = useDictStore()
 const crmData = useCrmDataStore()
 const { vehicles: records, repairOrders } = storeToRefs(crmData)
 const route = useRoute()
@@ -410,7 +411,6 @@ const storeId = ref('')
 const brand = ref('')
 
 const brandOptions = computed(() => [...new Set(scopedRecords.value.map((r) => r.brand))].sort())
-const allBrandCandidates = ['别克', '福特', '极氪', '捷豹', '路虎', '腾势', '方程豹', '特斯拉']
 
 const allPage = ref(1)
 const allPageSize = ref(10)

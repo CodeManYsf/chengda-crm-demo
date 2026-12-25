@@ -123,6 +123,7 @@ import { BarChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { useAuthStore } from '@/stores/auth'
+import { useTargetStore } from '@/stores/target'
 import { updated } from '@/mock/business'
 import type { RecordDetail, StoreNode } from '@/types/crm'
 import MetricStrip from '@/layout/MetricStrip.vue'
@@ -131,6 +132,7 @@ import { useViewport } from '@/layout/useViewport'
 
 echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 const auth = useAuthStore()
+const targetStore = useTargetStore()
 const { narrow, mobile } = useViewport()
 const brand = ref('')
 const store = ref('')
@@ -138,7 +140,11 @@ const detail = ref<RecordDetail>()
 
 const brands = computed(() => [...new Map(auth.authorizedStores.map((s) => [s.brandId, s])).values()])
 const options = computed(() => auth.authorizedStores.filter((s) => !brand.value || brand.value === s.brandId))
-const stores = computed(() => options.value.filter((s) => !store.value || store.value === s.id))
+const stores = computed(() =>
+  options.value
+    .filter((s) => !store.value || store.value === s.id)
+    .map((s) => ({ ...s, monthlyTarget: targetStore.outputTarget(s.id) }))
+)
 
 function rate(value: number, target: number) {
   return target ? ((100 * value) / target).toFixed(1) + '%' : '—'

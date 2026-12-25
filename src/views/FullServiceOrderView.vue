@@ -63,7 +63,7 @@
             <el-option v-for="st in allStatusOptions" :key="st" :label="st" :value="st" />
           </el-select>
           <el-select v-model="repairTypeFilter" clearable placeholder="维修类型" class="short-select" aria-label="维修类型">
-            <el-option v-for="t in FULL_SERVICE_REPAIR_TYPES" :key="t" :label="t" :value="t" />
+            <el-option v-for="t in dict.enabledOptions('repair-type')" :key="t" :label="t" :value="t" />
           </el-select>
           <el-button @click="resetFilters">重置</el-button>
         </div>
@@ -117,23 +117,27 @@
           <el-table-column v-if="!narrow" label="所属门店" min-width="104" show-overflow-tooltip>
             <template #default="{ row }">{{ storeName(row.storeId) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="184" align="right" fixed="right">
+          <el-table-column label="操作" width="220" align="right" fixed="right">
             <template #default="{ row }">
-              <button class="text-action" @click="openDetail(row)">详情</button>
-              <button
-                v-if="canOperate && nextStepAction(row.status)"
-                class="text-action action-gap"
-                @click="openAdvanceDialog(row)"
-              >
-                {{ nextStepAction(row.status)!.label }}
-              </button>
-              <button
-                v-if="canOperate && row.status !== '已作废'"
-                class="text-action action-gap"
-                @click="openEdit(row)"
-              >
-                更正
-              </button>
+              <div class="row-actions">
+                <el-button size="small" @click="openDetail(row)">详情</el-button>
+                <el-button
+                  v-if="canOperate && nextStepAction(row.status)"
+                  size="small"
+                  type="primary"
+                  plain
+                  @click="openAdvanceDialog(row)"
+                >
+                  {{ nextStepAction(row.status)!.label }}
+                </el-button>
+                <el-button
+                  v-if="canOperate && row.status !== '已作废'"
+                  size="small"
+                  @click="openEdit(row)"
+                >
+                  更正
+                </el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -329,7 +333,7 @@
               <label><i class="req">*</i> 车辆品牌</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeOrder?.brand || '—' }}</div>
               <el-select v-else v-model="form.brand" filterable allow-create placeholder="选择或输入外部品牌">
-                <el-option v-for="b in brandCandidates" :key="b" :label="b" :value="b" />
+                <el-option v-for="b in dict.enabledOptions('customer-brand')" :key="b" :label="b" :value="b" />
               </el-select>
             </div>
 
@@ -393,7 +397,7 @@
               <label><i class="req">*</i> 维修类型</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeOrder?.repairType || '—' }}</div>
               <el-select v-else v-model="form.repairType" placeholder="请选择维修类型">
-                <el-option v-for="t in FULL_SERVICE_REPAIR_TYPES" :key="t" :label="t" :value="t" />
+                <el-option v-for="t in dict.enabledOptions('repair-type')" :key="t" :label="t" :value="t" />
               </el-select>
             </div>
 
@@ -489,7 +493,7 @@
               <label>结算对象</label>
               <div v-if="mode === 'detail'" class="readonly-box">{{ activeOrder?.settleObject || '—' }}</div>
               <el-select v-else v-model="form.settleObject" clearable placeholder="请选择结算对象">
-                <el-option v-for="obj in FULL_SERVICE_SETTLE_OBJECTS" :key="obj" :label="obj" :value="obj" />
+                <el-option v-for="obj in dict.enabledOptions('repair-settle')" :key="obj" :label="obj" :value="obj" />
               </el-select>
             </div>
 
@@ -656,7 +660,7 @@
           <div class="field-item">
             <label>结算对象</label>
             <el-select v-model="advanceForm.settleObject" style="width: 100%">
-              <el-option v-for="obj in FULL_SERVICE_SETTLE_OBJECTS" :key="obj" :label="obj" :value="obj" />
+              <el-option v-for="obj in dict.enabledOptions('repair-settle')" :key="obj" :label="obj" :value="obj" />
             </el-select>
           </div>
           <div class="field-item">
@@ -864,11 +868,10 @@ import { storeToRefs } from 'pinia'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { useCrmDataStore } from '@/stores/crmData'
+import { useDictStore } from '@/stores/dict'
 import { useViewport } from '@/layout/useViewport'
 import { STORES } from '@/mock/orgData'
 import {
-  FULL_SERVICE_REPAIR_TYPES,
-  FULL_SERVICE_SETTLE_OBJECTS,
   FULL_SERVICE_STATUS_STEPS,
   type FullServiceOrder,
   type FullServiceStatus
@@ -877,6 +880,7 @@ import { updated } from '@/mock/business'
 
 const auth = useAuthStore()
 const crmData = useCrmDataStore()
+const dict = useDictStore()
 const { fullServiceOrders: orders, vehicles } = storeToRefs(crmData)
 const router = useRouter()
 const { narrow, mobile } = useViewport()
@@ -884,7 +888,6 @@ const { narrow, mobile } = useViewport()
 type PageMode = 'list' | 'detail' | 'create' | 'edit'
 const mode = ref<PageMode>('list')
 
-const brandCandidates = ['别克', '福特', '极氪', '捷豹', '路虎', '腾势', '方程豹', '特斯拉']
 const allStatusOptions: FullServiceStatus[] = ['在修', '已竣工', '待结算', '已结算', '已交车', '已作废']
 
 /* ---------- 权限与授权范围 ---------- */

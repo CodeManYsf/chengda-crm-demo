@@ -172,6 +172,18 @@ a:focus-visible {
   font-size: 15px;
 }
 
+.row-actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.row-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
 .text-action {
   color: var(--cd-link);
   font-weight: 500;

@@ -38,7 +38,9 @@
             <el-table-column prop="reason" label="异常说明" min-width="180" />
             <el-table-column label="操作" width="90" align="right">
               <template #default="{ row }">
-                <button class="text-action" @click="detail = issueDetail(row)">核对</button>
+                <div class="row-actions">
+                  <el-button size="small" type="primary" plain @click="detail = issueDetail(row)">核对</el-button>
+                </div>
               </template>
             </el-table-column>
           </el-table>

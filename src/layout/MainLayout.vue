@@ -6,7 +6,7 @@
       <div class="brand">
         <div class="mark"><img src="../chengda.png" alt="成达集团" /></div>
         <div class="brand-text">
-          <span class="brand-name">成达汽车 CRM</span>
+          <span class="brand-name">成达集团</span>
           <span class="brand-sub">{{ auth.terminal === 'wecom' ? '门店协同工作台' : '集团经营驾驶舱' }}</span>
         </div>
       </div>
@@ -73,7 +73,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="pwd">修改密码</el-dropdown-item>
-              <el-dropdown-item command="switch">切换岗位视角</el-dropdown-item>
+              <el-dropdown-item command="switch">评审视角（非正式授权）</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -83,27 +83,27 @@
 
     <main ref="content">
       <router-view v-slot="{ Component }">
-        <component :is="Component" :key="auth.currentRoleCode + route.path" />
+        <component :is="Component" :key="(auth.activeAccountId || auth.currentRoleCode) + route.path" />
       </router-view>
     </main>
 
     <!-- 独立抽离的视角切换抽屉（快捷键 Alt + D） -->
-    <el-drawer v-model="settings" title="切换岗位视角" size="360px">
-      <p class="drawer-tip">选择不同端与岗位身份，预览对应菜单、数据范围与脱敏规则。</p>
+    <el-drawer v-model="settings" title="评审视角（非正式授权）" size="380px">
+      <p class="drawer-tip">正式登录按员工全部有效授权合并生效。此处仅供评审快速预览固定角色菜单，不代表员工真实权限。</p>
       <template v-for="terminal in terminals" :key="terminal.id">
         <h3 class="role-group">{{ terminal.title }}</h3>
         <button
-          v-for="role in ROLES.filter((r) => r.terminal === terminal.id)"
-          :key="role.code"
+          v-for="role in rbac.roles.filter((r) => r.terminals.includes(terminal.id))"
+          :key="role.code + terminal.id"
           class="role"
-          :aria-pressed="role.code === auth.currentRoleCode"
+          :aria-pressed="!auth.activeAccountId && role.code === auth.currentRoleCode"
           @click="switchRole(role.code)"
         >
           <div>
             <div class="role-name">{{ role.name }}</div>
-            <div class="role-org">{{ role.defaultOrg.displayName }}</div>
+            <div class="role-org">{{ role.scopeRequirement }}</div>
           </div>
-          <el-icon v-if="role.code === auth.currentRoleCode"><Check /></el-icon>
+          <el-icon v-if="!auth.activeAccountId && role.code === auth.currentRoleCode"><Check /></el-icon>
         </button>
       </template>
       <label class="phase">
@@ -134,14 +134,15 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ROLES } from '@/mock/orgData'
 import { useAuthStore } from '@/stores/auth'
+import { useRbacStore } from '@/stores/rbac'
 import { useViewport } from './useViewport'
 import type { NavItem } from '@/types/crm'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+const rbac = useRbacStore()
 const terminals = [
   { id: 'wecom', title: '企业微信端 · 门店与一线' },
   { id: 'feishu', title: '飞书端 · 集团与品牌管理' }
@@ -213,11 +214,10 @@ function handleUserCommand(command: string) {
 }
 
 function submitPassword() {
-  if (!oldPwd.value || newPwd.value.length < 8) {
-    return ElMessage.warning('请填写原密码和至少 8 位的新密码')
-  }
+  const res = auth.changePassword(oldPwd.value, newPwd.value)
+  if (!res.ok) return ElMessage.warning(res.message)
   password.value = false
-  ElMessage.success('密码修改成功')
+  ElMessage.success(res.message)
 }
 </script>
 
@@ -259,19 +259,18 @@ function submitPassword() {
 }
 
 .mark {
-  width: 34px;
-  height: 34px;
-  background: #ffffff;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  display: grid;
+  place-items: center;
 }
 
 .mark img {
-  width: 100%;
-  margin-top: 4px;
-  clip-path: inset(0 0 33% 0);
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-text {

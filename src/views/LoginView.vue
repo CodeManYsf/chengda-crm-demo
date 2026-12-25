@@ -3,51 +3,9 @@
     <div class="login-panel">
       <section class="brand-panel">
         <div class="wordmark">
-          <div class="logo-box">
-            <img src="../chengda.png" alt="成达集团 CHENGDA GROUP" />
-          </div>
-          <div>
-            <h1>成达汽车 CRM</h1>
-            <p>客户经营与售后协同平台</p>
-          </div>
+          <img class="brand-logo" src="../chengda-logo.png" alt="成达集团 CHENGDA GROUP" />
+          <p class="brand-slogan">CRM 客户经营与售后协同平台</p>
         </div>
-
-        <svg class="illustration" viewBox="0 0 500 280" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="body" x2="0.12" y2="1">
-              <stop stop-color="#4989ea" stop-opacity=".42" />
-              <stop offset="1" stop-color="#15325d" stop-opacity=".22" />
-            </linearGradient>
-            <pattern id="lines" width="38" height="38" patternUnits="userSpaceOnUse">
-              <path d="M0 38V0H38" stroke="#426091" stroke-width=".7" opacity=".42" />
-            </pattern>
-          </defs>
-          <path fill="url(#lines)" d="M0 0h500v280H0z" />
-          <g stroke="#658abc" opacity=".45" stroke-dasharray="4 5">
-            <path d="M0 80H500M0 191H500M0 225H500M126 18V262M382 18V262" />
-          </g>
-          <path d="M0 226H500" stroke="#7ea3dc" opacity=".6" />
-          <g stroke="#96c4ff" stroke-width="1.6" stroke-linejoin="round">
-            <path
-              fill="url(#body)"
-              d="M37 189l8-43 34-14 75-41q14-8 32-9 55-5 102 0 22 2 43 15l62 37 47 12q21 6 25 24l6 23-9 9-35 5a47 47 0 1 0-92 1H172a47 47 0 1 0-92-2l-33-5Z"
-            />
-            <path
-              d="M105 132l54-34q13-7 35-8l32-1-4 41zM236 89l46 1q21 1 36 11l49 30-130-1zM222 131l-3 61M139 132l17 17M332 133l-15 58H187M48 157l50-4-20 15-31 1M414 151l43 8 5 10-34-5zM164 146l215-6M242 145h20M180 147h16"
-            />
-            <g id="wheel">
-              <circle cx="126" cy="190" r="35" fill="#182f50" />
-              <circle cx="126" cy="190" r="23" stroke="#6090cd" />
-              <circle cx="126" cy="190" r="7" />
-              <path
-                d="M126 167v16m0 14v16m-23-23h16m14 0h16m-39-16 11 11m10 10 11 11m0-32-11 11m-10 10-11 11"
-                stroke="#6090cd"
-              />
-            </g>
-            <use href="#wheel" x="255" />
-          </g>
-          <path d="M126 248h255m-255-5v10m255-10v10" stroke="#6f9ada" />
-        </svg>
 
         <div class="brand-foot">
           <span class="caption">CHENGDA GROUP</span>
@@ -58,10 +16,154 @@
       <section class="login-form">
         <div class="form-head">
           <h2>欢迎登录</h2>
-          <p class="form-sub">请使用员工手机号及密码登录系统</p>
+          <p class="form-sub">请使用企业身份或员工账号登录系统</p>
         </div>
 
-        <el-form label-position="top" size="large" @submit.prevent="login">
+        <div class="login-tabs" role="tablist" aria-label="登录方式">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'wecom'"
+            class="login-tab"
+            :class="{ active: activeTab === 'wecom' }"
+            @click="activeTab = 'wecom'"
+          >
+            <!-- 企业微信官方风格：蓝色气泡 + 五彩圆点 -->
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#267EF0"
+                d="M12 2.5C6.48 2.5 2 6.53 2 11.5c0 2.55 1.18 4.85 3.08 6.49-.16 1.18-.62 2.34-1.31 3.16-.18.21-.01.53.26.48 1.66-.3 3.18-.9 4.28-1.58 1.16.3 2.4.45 3.69.45 5.52 0 10-4.03 10-9S17.52 2.5 12 2.5Z"
+              />
+              <circle cx="12" cy="7.5" r="1.45" fill="#FFFFFF" />
+              <circle cx="15.8" cy="10.25" r="1.45" fill="#4CD964" />
+              <circle cx="14.35" cy="14.75" r="1.45" fill="#FFCC00" />
+              <circle cx="9.65" cy="14.75" r="1.45" fill="#FF8F1F" />
+              <circle cx="8.2" cy="10.25" r="1.45" fill="#8CC5FF" />
+            </svg>
+            企业微信
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'feishu'"
+            class="login-tab"
+            :class="{ active: activeTab === 'feishu' }"
+            @click="activeTab = 'feishu'"
+          >
+            <!-- 飞书三色飞鸟 -->
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#00D6B9" d="M6.2 3.2h8.5c.8 0 1.4.4 1.8 1.1l2.4 4.7-6.3 4.6L6.2 3.2Z" />
+              <path fill="#133C9A" d="M11.6 13.6 18.8 9c1.2-.7 2.5-.5 3.2.2-1.2 2.8-3.5 5.6-6.9 7.6l-3.5-3.2Z" />
+              <path fill="#3370FF" d="M3.6 7.5c2.7 3.1 5.9 5.5 10.6 7.4 1.4.6 3.1.5 4.4-.2-2.6 3.5-6.6 5.9-11.1 5.9-1.6 0-3.1-.3-4.3-.9V8.1c0-.6.1-.9.4-.6Z" />
+            </svg>
+            飞书登录
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'account'"
+            class="login-tab"
+            :class="{ active: activeTab === 'account' }"
+            @click="activeTab = 'account'"
+          >
+            <svg class="tab-icon account" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-3.87 0-7 2.01-7 4.5V20h14v-1.5c0-2.49-3.13-4.5-7-4.5Z"
+              />
+            </svg>
+            账号登录
+          </button>
+        </div>
+
+        <div v-if="activeTab !== 'account'" class="qr-panel">
+          <button
+            type="button"
+            class="qr-card"
+            :class="activeTab"
+            @click="openSso(activeTab)"
+          >
+            <svg class="qr-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <rect width="120" height="120" rx="6" fill="#ffffff" />
+              <!-- 三个定位角 -->
+              <rect x="8" y="8" width="30" height="30" rx="3" fill="none" stroke="#1e293b" stroke-width="5" />
+              <rect x="16" y="16" width="14" height="14" rx="1.5" fill="#1e293b" />
+              <rect x="82" y="8" width="30" height="30" rx="3" fill="none" stroke="#1e293b" stroke-width="5" />
+              <rect x="90" y="16" width="14" height="14" rx="1.5" fill="#1e293b" />
+              <rect x="8" y="82" width="30" height="30" rx="3" fill="none" stroke="#1e293b" stroke-width="5" />
+              <rect x="16" y="90" width="14" height="14" rx="1.5" fill="#1e293b" />
+              <!-- 数据点阵 -->
+              <g fill="#1e293b">
+                <rect x="46" y="8" width="6" height="6" />
+                <rect x="58" y="8" width="6" height="6" />
+                <rect x="70" y="8" width="6" height="6" />
+                <rect x="46" y="20" width="6" height="12" />
+                <rect x="58" y="18" width="6" height="6" />
+                <rect x="68" y="20" width="8" height="6" />
+                <rect x="46" y="34" width="12" height="6" />
+                <rect x="64" y="32" width="12" height="6" />
+                <rect x="8" y="46" width="6" height="12" />
+                <rect x="20" y="46" width="12" height="6" />
+                <rect x="34" y="52" width="6" height="12" />
+                <rect x="14" y="64" width="12" height="6" />
+                <rect x="28" y="70" width="12" height="6" />
+                <rect x="82" y="46" width="12" height="6" />
+                <rect x="100" y="46" width="12" height="6" />
+                <rect x="88" y="58" width="6" height="12" />
+                <rect x="100" y="58" width="12" height="6" />
+                <rect x="82" y="70" width="14" height="6" />
+                <rect x="104" y="70" width="8" height="12" />
+                <rect x="46" y="82" width="12" height="6" />
+                <rect x="64" y="82" width="12" height="6" />
+                <rect x="82" y="84" width="6" height="12" />
+                <rect x="94" y="84" width="18" height="6" />
+                <rect x="46" y="94" width="6" height="18" />
+                <rect x="58" y="94" width="12" height="6" />
+                <rect x="74" y="94" width="6" height="12" />
+                <rect x="88" y="96" width="12" height="6" />
+                <rect x="58" y="106" width="18" height="6" />
+                <rect x="82" y="106" width="12" height="6" />
+                <rect x="100" y="100" width="12" height="12" />
+              </g>
+            </svg>
+            <span class="qr-center-badge">
+              <svg v-if="activeTab === 'wecom'" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#267EF0"
+                  d="M12 2.5C6.48 2.5 2 6.53 2 11.5c0 2.55 1.18 4.85 3.08 6.49-.16 1.18-.62 2.34-1.31 3.16-.18.21-.01.53.26.48 1.66-.3 3.18-.9 4.28-1.58 1.16.3 2.4.45 3.69.45 5.52 0 10-4.03 10-9S17.52 2.5 12 2.5Z"
+                />
+                <circle cx="12" cy="7.5" r="1.45" fill="#FFFFFF" />
+                <circle cx="15.8" cy="10.25" r="1.45" fill="#4CD964" />
+                <circle cx="14.35" cy="14.75" r="1.45" fill="#FFCC00" />
+                <circle cx="9.65" cy="14.75" r="1.45" fill="#FF8F1F" />
+                <circle cx="8.2" cy="10.25" r="1.45" fill="#8CC5FF" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#00D6B9" d="M6.2 3.2h8.5c.8 0 1.4.4 1.8 1.1l2.4 4.7-6.3 4.6L6.2 3.2Z" />
+                <path fill="#133C9A" d="M11.6 13.6 18.8 9c1.2-.7 2.5-.5 3.2.2-1.2 2.8-3.5 5.6-6.9 7.6l-3.5-3.2Z" />
+                <path fill="#3370FF" d="M3.6 7.5c2.7 3.1 5.9 5.5 10.6 7.4 1.4.6 3.1.5 4.4-.2-2.6 3.5-6.6 5.9-11.1 5.9-1.6 0-3.1-.3-4.3-.9V8.1c0-.6.1-.9.4-.6Z" />
+              </svg>
+            </span>
+          </button>
+
+          <p class="qr-title">
+            请使用「{{ activeTab === 'wecom' ? '企业微信' : '飞书' }}」扫一扫登录
+          </p>
+          <p class="qr-desc">
+            {{ activeTab === 'wecom' ? '已接入企业通讯录，扫码自动识别门店与岗位权限' : '支持飞书组织架构免密登录与待办通知同步' }}
+          </p>
+
+          <el-button
+            type="primary"
+            class="qr-action-btn"
+            :class="activeTab"
+            @click="openSso(activeTab)"
+          >
+            {{ activeTab === 'wecom' ? '企业微信授权登录' : '飞书授权登录' }}
+          </el-button>
+        </div>
+
+        <el-form v-else label-position="top" size="large" class="account-form" @submit.prevent="login">
           <el-form-item label="手机号">
             <el-input
               v-model.trim="phone"
@@ -81,26 +183,14 @@
               placeholder="请输入密码"
             />
           </el-form-item>
+          <div class="account-meta">
+            <el-checkbox v-model="rememberMe">记住账号</el-checkbox>
+            <span class="reset-hint">忘记密码请联系系统管理员重置</span>
+          </div>
           <el-button type="primary" native-type="submit" class="submit-btn">登 录</el-button>
-          <div class="reset-hint">忘记密码请联系系统管理员重置</div>
         </el-form>
 
-        <div class="sso-divider">
-          <span>其他登录方式</span>
-        </div>
-
-        <div class="sso-row">
-          <el-button class="sso-btn wecom" @click="openSso('wecom')">
-            <span class="sso-dot wecom" />
-            企业微信登录
-          </el-button>
-          <el-button class="sso-btn feishu" @click="openSso('feishu')">
-            <span class="sso-dot feishu" />
-            飞书登录
-          </el-button>
-        </div>
-
-        <p class="copyright">© 2026 成达汽车集团 · 内部业务系统</p>
+        <p class="copyright">© 2026 成达集团 · 内部业务系统</p>
       </section>
     </div>
 
@@ -108,59 +198,86 @@
     <el-dialog
       v-model="ssoDialogVisible"
       :title="ssoTerminal === 'wecom' ? '企业微信授权登录' : '飞书授权登录'"
-      width="420px"
+      width="460px"
     >
-      <p class="sso-dialog-tip">请选择当前授权登录的员工身份：</p>
+      <p class="sso-dialog-tip">
+        请选择已绑定{{ ssoTerminal === 'wecom' ? '企业微信' : '飞书' }}的员工身份（未绑定或已停用账号无法登录）：
+      </p>
       <div class="sso-role-list">
         <button
-          v-for="role in ROLES.filter((r) => r.terminal === ssoTerminal)"
-          :key="role.code"
+          v-for="acc in boundAccounts"
+          :key="acc.id"
           class="sso-role-item"
-          @click="enter(role.code)"
+          @click="enterWithAccount(acc.id)"
         >
           <div>
-            <div class="sso-role-name">{{ role.name }}</div>
-            <div class="sso-role-org">{{ role.defaultOrg.displayName }}</div>
+            <div class="sso-role-name">{{ acc.name }}（{{ acc.employeeNo }}）</div>
+            <div class="sso-role-org">{{ accountOrgText(acc) }} · {{ accountRoleText(acc) }}</div>
           </div>
           <el-icon><ArrowRight /></el-icon>
         </button>
+        <el-empty v-if="!boundAccounts.length" description="当前没有已绑定且已启用的账号" :image-size="64" />
       </div>
     </el-dialog>
+
   </main>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ROLES } from '@/mock/orgData'
 import { useAuthStore } from '@/stores/auth'
+import { useRbacStore } from '@/stores/rbac'
 import type { TerminalType } from '@/types/crm'
+import type { StaffAccount } from '@/mock/rbac'
 
 const router = useRouter()
 const auth = useAuthStore()
+const rbac = useRbacStore()
 const phone = ref('13812345678')
 const password = ref('12345678')
+const rememberMe = ref(true)
 
+const activeTab = ref<'wecom' | 'feishu' | 'account'>('wecom')
 const ssoDialogVisible = ref(false)
 const ssoTerminal = ref<TerminalType>('wecom')
+
+const boundAccounts = computed(() =>
+  rbac.accounts.filter((a) => {
+    if (a.status !== '已启用') return false
+    if (!a.grants.some((g) => g.status === '生效')) return false
+    return ssoTerminal.value === 'wecom' ? a.wecomBound : a.feishuBound
+  })
+)
+
+function accountOrgText(acc: StaffAccount) {
+  return [...new Set(acc.appointments.map((a) => a.rawOrg))].join('、')
+}
+
+function accountRoleText(acc: StaffAccount) {
+  const names = [...new Set(acc.grants.filter((g) => g.status === '生效').map((g) => rbac.findRole(g.roleCode)?.name || g.roleCode))]
+  return names.join('、') || '未授权'
+}
 
 function openSso(terminal: TerminalType) {
   ssoTerminal.value = terminal
   ssoDialogVisible.value = true
 }
 
-function enter(code: string, number?: string) {
+function enterWithAccount(accountId: string) {
+  const res = auth.loginWithBoundAccount(ssoTerminal.value, accountId)
+  if (!res.ok) return ElMessage.warning(res.message)
   ssoDialogVisible.value = false
-  auth.loginAs(code, number)
+  ElMessage.success(res.message)
   router.replace(auth.homePath)
 }
 
 function login() {
-  if (!/^1\d{10}$/.test(phone.value)) return ElMessage.warning('请输入正确的 11 位手机号')
-  if (!password.value) return ElMessage.warning('请输入密码')
-  // 设计阶段默认以超级管理员身份进入，便于检查全部业务页面
-  enter('SYS_ADMIN', phone.value)
+  const res = auth.loginWithCredentials(phone.value, password.value)
+  if (!res.ok) return ElMessage.warning(res.message)
+  ElMessage.success(res.message)
+  router.replace(auth.homePath)
 }
 </script>
 
@@ -185,51 +302,35 @@ function login() {
 }
 
 .brand-panel {
-  background: linear-gradient(155deg, #0d1d36 0%, #15315b 100%);
-  color: #ffffff;
-  padding: 48px 0 34px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f7fd 36%, #5990d6 74%, #1a4f9c 100%);
+  color: #142238;
+  padding: 58px 0 34px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 
 .wordmark {
   display: flex;
-  gap: 18px;
+  flex-direction: column;
   align-items: center;
-  margin-inline: 10%;
+  text-align: center;
+  gap: 22px;
+  margin-inline: 8%;
 }
 
-.logo-box {
-  width: 72px;
-  padding: 8px;
-  background: #ffffff;
-  border-radius: 11px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  flex: none;
-}
-
-.logo-box img {
-  width: 100%;
+.brand-logo {
+  width: min(210px, 68%);
   display: block;
 }
 
-h1 {
-  font-size: clamp(22px, 2.1vw, 27px);
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-.wordmark p {
-  color: #b7cae6;
-  font-size: 13.5px;
+.brand-slogan {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: 0.08em;
-  margin-top: 5px;
-}
-
-.illustration {
-  width: 100%;
+  text-shadow: 0 1px 10px rgba(15, 43, 88, 0.28);
 }
 
 .brand-foot {
@@ -238,11 +339,11 @@ h1 {
   align-items: center;
   justify-content: space-between;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .caption {
-  color: #b2c6e4;
+  color: #f4f8ff;
   letter-spacing: 2.5px;
   font-size: 11px;
   font-weight: 600;
@@ -250,7 +351,7 @@ h1 {
 
 .foot-meta {
   font-size: 11.5px;
-  color: #88a4cc;
+  color: #d5e4f8;
 }
 
 .login-form {
@@ -262,7 +363,7 @@ h1 {
 }
 
 .form-head {
-  margin-bottom: 26px;
+  margin-bottom: 20px;
 }
 
 .login-form h2 {
@@ -277,75 +378,166 @@ h1 {
   color: var(--cd-muted);
 }
 
+.login-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  margin-bottom: 24px;
+}
+
+.login-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login-tab:hover {
+  color: #1e293b;
+}
+
+.login-tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.tab-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  opacity: 0.78;
+  transition: opacity 0.16s ease;
+}
+
+.login-tab.active .tab-icon,
+.login-tab:hover .tab-icon {
+  opacity: 1;
+}
+
+.login-tab.active .tab-icon.account {
+  color: #215ed4;
+}
+
+.qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 4px;
+}
+
+.qr-card {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 31, 56, 0.06);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.qr-card:hover {
+  transform: translateY(-1px);
+  border-color: #93c5fd;
+  box-shadow: 0 10px 24px rgba(33, 94, 212, 0.12);
+}
+
+.qr-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-center-badge {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+}
+
+.qr-center-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+.qr-title {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cd-text);
+}
+
+.qr-desc {
+  margin: 6px 0 18px;
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.qr-action-btn {
+  width: 100%;
+  height: 42px;
+  font-size: 14px;
+  border-radius: 8px;
+  background: #215ed4;
+  border-color: #215ed4;
+}
+
+.qr-action-btn:hover {
+  background: #1b4fb8;
+  border-color: #1b4fb8;
+}
+
+.account-form {
+  padding-top: 2px;
+}
+
 .login-form :deep(.el-form-item__label) {
   font-size: 13px;
   font-weight: 500;
 }
 
+.account-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -4px 0 18px;
+}
+
 .submit-btn {
   width: 100%;
-  margin-top: 8px;
   height: 42px;
   font-size: 14px;
+  border-radius: 8px;
 }
 
 .reset-hint {
-  margin-top: 12px;
-  text-align: right;
   font-size: 12px;
   color: #94a3b8;
-}
-
-.sso-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 26px 0 16px;
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-.sso-divider::before,
-.sso-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--cd-border-subtle);
-}
-
-.sso-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.sso-btn {
-  height: 40px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--cd-text);
-  border-color: var(--cd-border);
-}
-
-.sso-btn:hover {
-  border-color: #bfd3f5;
-  background: #f8fbff;
-}
-
-.sso-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 7px;
-  display: inline-block;
-}
-
-.sso-dot.wecom {
-  background: #215ed4;
-}
-
-.sso-dot.feishu {
-  background: #077961;
 }
 
 .copyright {
@@ -411,17 +603,15 @@ h1 {
   }
   .wordmark {
     margin-inline: 24px;
-    gap: 14px;
+    gap: 12px;
   }
-  .logo-box {
-    width: 52px;
-    padding: 5px;
+  .brand-logo {
+    width: 148px;
   }
-  .wordmark p {
-    font-size: 12px;
+  .brand-slogan {
+    font-size: 15px;
   }
-  .brand-foot,
-  .illustration {
+  .brand-foot {
     display: none;
   }
   .login-form {
